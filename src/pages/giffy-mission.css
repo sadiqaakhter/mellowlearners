@@ -6,3 +6,48 @@
 .gm-drop{height:155px;position:relative;isolation:isolate;overflow:hidden;border-radius:17px;background:radial-gradient(ellipse at 72% 0,#fbe9ff,transparent 60%),#32234d;margin-top:13px}.gm-drop>span{position:absolute;top:10px;left:12px;color:#f2defb;background:#32234d;padding:4px 7px;border-radius:6px;font-size:.63rem;font-weight:900;letter-spacing:.09em;z-index:2}.gm-drop-platform{position:absolute;inset:auto -10% -53px;height:94px;transform:rotate(-8deg);background:#9b79cb;border-top:4px solid #eddbff;box-shadow:0 -12px 30px #eac2ff31}.gm-drop-ship{position:absolute;bottom:15px;width:123px;left:calc(50% - 61px);transform-origin:50% 88%;transition:transform .18s ease}.gm-drop-ship .gm-lander{width:100%}.gm-drop.is-testing .gm-drop-ship{animation:gm-drop-run .65s cubic-bezier(.48,.04,.78,.78) both}.gm-drop.is-tipped .gm-drop-ship{transform:rotate(34deg) translate(7px,5px)}.gm-drop.is-stable .gm-drop-ship{transform:rotate(-8deg)}@keyframes gm-drop-run{from{transform:translateY(-90px);opacity:.5}to{transform:translateY(0);opacity:1}}@media(prefers-reduced-motion:reduce){.gm-drop-ship{transition:none}}
 
 @media(max-width:740px){.gm-planet{right:-20%;bottom:-43%;opacity:.37}}
+
+/* Illustrated paper book styling for the four-step Moon Mission. */
+.gm-hero{background:#15203a;min-height:360px;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);padding-block:clamp(23px,4vw,47px)}
+.gm-hero-bg,.gm-hero::after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.gm-hero-bg{display:block;object-fit:cover;object-position:center 64%}
+.gm-hero::after{content:"";background:linear-gradient(90deg,#101d39e8 0%,#132646b8 37%,#13264639 66%,transparent 100%)}
+.gm-hero h1 span{color:#ffde9a}
+.gm-hero-art .gm-mascot{width:min(100%,276px);height:auto;display:block;filter:drop-shadow(0 12px 19px #1723407a);animation:gm-hover 7s ease-in-out infinite}
+.gm-path{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gm-flight-math,.gm-book-reference{margin:0 0 15px;background:#f5effa;border:1px solid #e6d8f1;border-radius:15px;overflow:hidden;color:#3e2c55}
+.gm-flight-math summary,.gm-book-reference summary{padding:12px 15px;font-weight:850;cursor:pointer;font-size:.92rem;min-height:44px}
+.gm-flight-math summary:focus-visible,.gm-book-reference summary:focus-visible{outline-offset:-4px}
+.gm-math-inner{padding:0 15px 14px;max-width:42rem;font-size:.92rem;line-height:1.5}
+.gm-math-inner p,.gm-speed-figure{margin:.3rem 0 .55rem}
+.gm-speed-bar{display:grid;grid-template-columns:4fr 3fr;overflow:hidden;border-radius:9px;margin:10px 0;max-width:390px}
+.gm-speed-bar span{font-size:.78rem;font-weight:850;text-align:center;padding:8px 3px;background:#d4eadf;color:#194437}
+.gm-speed-bar span+span{background:#ffe4a3;color:#5d3409}
+.gm-equation{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.gm-equation strong{font-size:1.13rem;color:#422368}
+.gm-equation span{color:#615070;font-size:.82rem}
+.gm-task-intro{display:flex;align-items:center;gap:18px;justify-content:space-between}
+.gm-task-intro img{width:clamp(66px,14vw,125px);max-height:130px;object-fit:contain;flex-shrink:0}
+.gm-task-label{display:inline-block;margin-top:7px;color:#633596;font-size:.69rem;font-weight:900;letter-spacing:.075em}
+.gm-book-reference figure{margin:0;padding:0 12px 12px}
+.gm-book-reference img{display:block;width:min(100%,650px);height:auto;border-radius:10px}
+.gm-book-reference figcaption{font-size:.78rem;color:#605471;margin-top:7px}
+.gm-design{padding-top:13px}
+.gm-design .gm-book-lander{height:95px;width:auto;object-fit:contain;max-width:90%}
+.gm-design .gm-stance{display:block;height:8px;width:38px;border:2px solid #946ab8;border-top:0;margin:0 0 4px;border-radius:0 0 3px 3px}
+.gm-design .gm-stance.wide{width:76px}
+.gm-drop{height:190px;background:radial-gradient(ellipse at 65% 0,#fdf2ff 0%,#e9dcf0 52%,#d1bfdc 100%)}
+.gm-drop-platform{transform:none;bottom:-43px;height:82px;background:#e8cdaa;border-color:#f9ecce;box-shadow:0 -6px 23px #f4e7f483}
+.gm-drop>span{background:#54436d}
+.gm-drop-ship{bottom:34px;width:112px;height:120px;left:calc(50% - 56px);display:grid;align-items:end;justify-items:center}
+.gm-drop-ship .gm-book-lander{display:block;max-width:100%;max-height:100%;filter:drop-shadow(0 5px 5px #614b684d)}
+.gm-drop.is-tipped .gm-drop-ship,.gm-drop.is-stable .gm-drop-ship{transform:none}
+@media(max-width:740px){
+ .gm-hero{min-height:268px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:1px}
+ .gm-hero-bg{object-position:58% center}
+ .gm-hero::after{background:linear-gradient(90deg,#101d39f0 0%,#132646ab 48%,#13264622 82%)}
+ .gm-hero-art .gm-mascot{width:122%;max-width:170px;margin-right:8px}
+ .gm-hero h1{font-size:clamp(1.82rem,8.15vw,3.1rem)}
+ .gm-task-intro{gap:8px}
+}
+.gm-build-notes{margin:0;padding:0 25px 14px 34px;max-width:48rem;font-size:.88rem;line-height:1.5;list-style:decimal}.gm-build-notes li+li{margin-top:5px}
