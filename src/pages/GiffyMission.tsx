@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, FlaskConical, Maximize2, Moon, Rocket, Sparkles, Trophy, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, FlaskConical, Maximize2, Moon, Printer, Rocket, Sparkles, Trophy, X } from 'lucide-react';
 import MoonwalkerEmbed from '../components/MoonwalkerEmbed';
 import './giffy-mission.css';
 
@@ -11,15 +11,15 @@ const steps = [
   { id: 'story', name: 'Read', icon: BookOpen, label: 'Read the story' },
   { id: 'challenge', name: 'Fly', icon: Rocket, label: 'Pilot Moonwalker' },
   { id: 'tasks', name: 'Build & test', icon: FlaskConical, label: 'Build and test a paper-cup lander' },
-  { id: 'reflection', name: 'Reflect', icon: Trophy, label: 'Write your flight report' },
+  { id: 'reflection', name: 'Reflect', icon: Trophy, label: 'Mission debrief' },
 ] as const;
 const stages = ['story','challenge','tasks','reflection'] as const;
 type Stage = typeof stages[number];
 type Flight = { speed: number; success: boolean };
 type Design = 'narrow'|'wide';
-type Save = { page: number; read: boolean; flights: Flight[]; trials: Design[]; reflection: string; badge: boolean };
+type Save = { page: number; read: boolean; flights: Flight[]; trials: Design[]; reflection: string; nextTry: string; badge: boolean };
 const KEY = 'mellow-giffy-playground-v1';
-const blank: Save = { page:0, read:false, flights:[], trials:[], reflection:'', badge:false };
+const blank: Save = { page:0, read:false, flights:[], trials:[], reflection:'', nextTry:'', badge:false };
 function load(): Save {
   try {
     const o = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -29,7 +29,8 @@ function load(): Save {
       read: o.read === true,
       flights: Array.isArray(o.flights) ? o.flights.filter((f: Flight) => f && Number.isFinite(f.speed) && typeof f.success === 'boolean').slice(-3) : [],
       trials: Array.isArray(o.dropTrials) ? o.dropTrials.filter((t: Design) => t === 'narrow' || t === 'wide').slice(-6) : [],
-      reflection: typeof o.reflection === 'string' ? o.reflection.slice(0,650) : '', badge: o.badge === true,
+      reflection: typeof o.reflection === 'string' ? o.reflection.slice(0,650) : '',
+      nextTry: typeof o.nextTry === 'string' ? o.nextTry.slice(0,280) : '', badge: o.badge === true,
     };
   } catch { return blank; }
 }
@@ -115,15 +116,46 @@ export default function GiffyMission() {
           <div className="gm-tools"><button className="gm-btn solid" onClick={test} disabled={testing}>{testing?'Testing…':`Test ${designs[choice].name.toLowerCase()}`}</button><span>{new Set(save.trials).size} / 2 designs tested</span></div>
           <p role="status" className="gm-feedback">{outcome?`${designs[outcome].name}: ${designs[outcome].outcome.toLowerCase()}. ${outcome==='narrow'?'Try spreading the feet farther apart.':'A wider base helped this lander stay balanced.'}`:'Pick a stance and watch what happens. This is a simulation; your real model may behave differently.'}</p>
           <div className="gm-action"><p>Use both results in your mission report.</p><Link className="gm-btn solid" to={go('reflection')}>Write the report <ArrowRight size={17}/></Link></div></>}
-        {stage==='reflection'&&<><p className="gm-lead">What did you change, what happened, and what would you try next? Use one result from the flight log or design lab.</p>
-          <div className="gm-feedback">{latest?`Latest flight: ${latest.speed.toFixed(1)} m/s · ${latest.success?'Soft landing':'Retry'}. `:''}{new Set(save.trials).size===2?'Design lab: the narrow stance tipped; the wide stance stayed upright.':'Your results stay in this browser.'}</div>
-          <label className="gm-label" htmlFor="gm-report">My mission report</label>
-          <textarea id="gm-report" maxLength={650} rows={5} value={save.reflection} onChange={e=>{setError('');set(s=>({...s,reflection:e.target.value,badge:false}));}} placeholder="I changed… I noticed… Next time I would…"/>
-          <p className="gm-count">{save.reflection.length} / 650</p>
-          {!save.badge&&<button className="gm-btn solid" onClick={()=>{if(save.reflection.trim().length<15){setError('Write a short reflection before saving your report.');return;}set(s=>({...s,badge:true}));}}>Save report <Check size={18}/></button>}
-          {error&&<p role="alert" className="gm-feedback">{error}</p>}
-          {save.badge&&<div className="gm-badge" role="status"><Trophy size={34}/><div><strong>{nDone===4?'Moon Mission badge earned!':'Mission report saved!'}</strong><p>{nDone===4?'You read, flew, tested and reflected.':'Finish the remaining steps to earn the full mission badge.'} {storage?'Saved on this device.':''}</p></div></div>}
-          <div className="gm-action"><p>One change per test gives you better evidence.</p><Link className="gm-btn soft" to={go('story')}>Return to the story <BookOpen size={17}/></Link></div></>}
+        {stage==='reflection'&&<>
+          <p className="gm-lead gm-debrief-intro">A debrief is a short report you write after a mission. Check your flight readings, then tell Mission Control what you noticed and what you’ll try next.</p>
+          <div className="gm-debrief">
+            <header className="gm-debrief-head">
+              <div><span className="gm-debrief-id">MISSION CONTROL / LOG 01</span><h3>Moonwalker Flight Report</h3></div>
+              <span className="gm-debrief-stamp">TRAINING FLIGHT</span>
+            </header>
+            <section className="gm-debrief-section">
+              <h4><span>01</span> Mission goal</h4>
+              <p>Land on the glowing pad at <strong>2.0 m/s or slower</strong>, without sliding sideways.</p>
+            </section>
+            <section className="gm-debrief-section">
+              <h4><span>02</span> Flight readings</h4>
+              <dl className="gm-debrief-readings">
+                <div><dt>Touchdown speed</dt><dd>{latest?`${latest.speed.toFixed(2)} m/s`:'Not recorded'}</dd></div>
+                <div><dt>Landing result</dt><dd>{latest?(latest.success?'Soft landing':'Try again'):'No flight yet'}</dd></div>
+                <div><dt>Drop test · 20 cm</dt><dd>{save.trials.length===2?'Narrow tipped; wide stood':save.trials[0]==='narrow'?'Narrow tipped':save.trials[0]==='wide'?'Wide stood':'Not run yet'}</dd></div>
+              </dl>
+              <p className="gm-debrief-link">{latest?'Readings from your latest Moonwalker landing.':<>No numbers yet? <Link to={go('challenge')}>Fly Moonwalker</Link> to record a landing.</>}</p>
+            </section>
+            <section className="gm-debrief-section gm-debrief-entry">
+              <h4><span>03</span><label htmlFor="gm-report">What happened?</label></h4>
+              <p id="gm-report-tip">Use one clue from your flight or drop test.</p>
+              <textarea id="gm-report" aria-describedby="gm-report-tip" maxLength={650} rows={3} value={save.reflection} onChange={e=>{setError('');set(s=>({...s,reflection:e.target.value,badge:false}));}} placeholder="I noticed that…"/>
+              <p className="gm-report-print">{save.reflection || 'Not recorded'}</p>
+            </section>
+            <section className="gm-debrief-section gm-debrief-entry">
+              <h4><span>04</span><label htmlFor="gm-next">What will you try next?</label></h4>
+              <p id="gm-next-tip">Pick one thing to change on your next attempt.</p>
+              <textarea id="gm-next" aria-describedby="gm-next-tip" maxLength={280} rows={2} value={save.nextTry} onChange={e=>{setError('');set(s=>({...s,nextTry:e.target.value,badge:false}));}} placeholder="Next time I’ll…"/>
+              <p className="gm-report-print">{save.nextTry || 'Not recorded'}</p>
+            </section>
+            <div className="gm-debrief-controls">
+              {!save.badge&&<button className="gm-btn solid" onClick={()=>{if(!save.reflection.trim()||!save.nextTry.trim()){setError('Add one observation and one thing you’ll try next.');return;}set(s=>({...s,badge:true}));}}>Save flight report <Check size={18}/></button>}
+              {save.badge&&<button className="gm-btn soft" onClick={()=>window.print()}><Printer size={17}/> Print flight report</button>}
+              {error&&<p role="alert" className="gm-feedback">{error}</p>}
+            </div>
+          </div>
+          {save.badge&&<div className="gm-badge gm-report-badge" role="status"><Trophy size={34}/><div><strong>{nDone===4?'Moon Mission badge earned!':'Flight report saved!'}</strong><p>{nDone===4?'You read, flew, tested and reflected.':'Finish the remaining steps to earn the full mission badge.'} {storage?'Saved on this device.':''}</p></div></div>}
+          <div className="gm-action"><p>Flight reports help the next crew plan a better mission.</p><Link className="gm-btn soft" to={go('story')}>Return to the story <BookOpen size={17}/></Link></div></>}
       </section>
       <aside className="gm-help"><CircleHelp size={21}/><div><strong>For grown-ups and curious learners</strong><p>No account required. Progress stays on this browser. The extended workbook and project guides are optional.</p></div><Link className="gm-btn soft" to="/lms/book/b1/guides/story">Open workbook & guides <ArrowRight size={16}/></Link></aside>
       <footer className="gm-footer"><Sparkles size={16}/> Mellow Learners · Book 1 · Giffy’s Moon Adventure</footer>

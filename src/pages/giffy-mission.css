@@ -51,3 +51,35 @@
  .gm-task-intro{gap:8px}
 }
 .gm-build-notes{margin:0;padding:0 25px 14px 34px;max-width:48rem;font-size:.88rem;line-height:1.5;list-style:decimal}.gm-build-notes li+li{margin-top:5px}
+
+/* A child-sized flight report with print-safe, high-contrast readings. */
+.gm-debrief{max-width:870px;border:1px solid #cbd7e3;border-radius:18px;overflow:hidden;background:#fff;color:#1c3048;box-shadow:0 10px 33px #14294312}
+.gm-debrief-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#14253e;color:#fff;padding:clamp(15px,3vw,27px);border-bottom:4px solid #e6b968}
+.gm-debrief-id,.gm-debrief-stamp,.gm-debrief-section h4 span,.gm-debrief-readings dt{font:750 .7rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.07em}
+.gm-debrief-id,.gm-debrief-stamp{color:#ffe0a3}
+.gm-debrief-stamp{border:1px solid #a98f68;border-radius:5px;padding:6px 7px}
+.gm-debrief-head h3{margin:.18em 0 0;font-size:clamp(1.55rem,4vw,2.35rem);line-height:1.06;font-weight:900;letter-spacing:-.04em}
+.gm-debrief-section,.gm-debrief-controls{padding:14px clamp(13px,3vw,22px);border-top:1px solid #dce5ef}
+.gm-debrief-section h4{margin:0 0 7px;display:flex;gap:8px;align-items:center;font-size:1rem;font-weight:900}
+.gm-debrief-section h4 span{color:#21486d;background:#e7eff8;padding:4px 6px;border-radius:4px}
+.gm-debrief-section p{margin:0;color:#465971;font-size:.91rem;line-height:1.45}
+.gm-debrief-readings{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;margin:10px 0}
+.gm-debrief-readings div{min-width:0;background:#edf3f9;border:1px solid #e0eaf3;border-radius:8px;padding:8px}
+.gm-debrief-readings dt{color:#405971;letter-spacing:0}
+.gm-debrief-readings dd{margin:4px 0 0;color:#193956;font-size:.86rem;font-weight:850;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.gm-debrief-link a{color:#3e296e;text-decoration:underline;font-weight:800}
+.gm-debrief textarea{min-height:68px;border-color:#c3d0df;background:#fbfdff;margin-top:7px}
+.gm-debrief-controls{background:#f2f6fa}
+.gm-report-badge{margin-top:14px}
+.gm .gm-report-print{display:none;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:360px){.gm-debrief-readings{grid-template-columns:1fr 1fr}.gm-debrief-readings>div:last-child{grid-column:1/-1}}
+@media print{
+ body:has(.gm-debrief),.gm:has(.gm-debrief){background:#fff!important}
+ .gm:has(.gm-debrief) :is(.gm-top,.gm-skip,.gm-hero,.gm-path,.gm-title-row,.gm-debrief-intro,.gm-debrief-controls,.gm-debrief textarea,.gm-debrief-entry h4+p,.gm-debrief-link,.gm-report-badge,.gm-action,.gm-help,.gm-footer){display:none!important}
+ .gm:has(.gm-debrief) :is(.gm-main,.gm-panel){width:auto;margin:0;padding:0;box-shadow:none;border:0}
+ .gm-debrief{box-shadow:none;border:1px solid #a8b6c2;width:100%;max-width:none}
+ .gm-debrief-head{background:#fff!important;color:#14253e}
+ .gm-debrief-head span{color:#14253e}
+ .gm-debrief-section{break-inside:avoid}
+ .gm .gm-report-print{display:block!important}
+}
