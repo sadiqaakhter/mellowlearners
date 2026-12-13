@@ -9,17 +9,55 @@ export default function MellunaAI() {
     { role: 'ai', text: "Hi! I'm Melluna, your AI guide. How can I help you in the Melluna Universe today?" }
   ]);
 
+  const getMissionReply = (input: string) => {
+    const question = input.toLowerCase();
+
+    if (question.includes('parachute') || question.includes('air')) {
+      return 'On the Moon there is almost no air, so parachutes cannot catch air and slow the lander. Try explaining how thrusters, padding, or a wider base could solve the same problem.';
+    }
+
+    if (question.includes('micro') || question.includes('makecode') || (question.includes('code') && !question.includes('scratch'))) {
+      return 'For the code path, start in MakeCode with a simple rule: if the micro:bit senses a fast fall, show a warning icon; if movement is gentle, show a check. Test it in your hand before attaching it to a model.';
+    }
+
+    if (question.includes('scratch') || question.includes('game') || question.includes('simulator')) {
+      return 'For the Scratch path, build a tiny landing simulator with speed, altitude, and fuel variables. The mission rule is simple: safe landing at 2 m/s or less, crash if it is faster.';
+    }
+
+    if (question.includes('ai') || question.includes('teachable') || question.includes('model')) {
+      return 'For the AI path, train three clear classes such as STOP, SAFE, and FORWARD. Use good lighting, collect varied examples, then test whether the model responds correctly before you trust it.';
+    }
+
+    if (question.includes('3d') || question.includes('tinkercad') || question.includes('design')) {
+      return 'For the 3D design path, make the base wider than the body, spread the legs evenly, and keep the center of gravity low. A stable lander should stand before it looks fancy.';
+    }
+
+    if (question.includes('data') || question.includes('speed') || question.includes('safe')) {
+      return 'Use the data path like a flight controller: compare each speed reading to the safe zone of 2 m/s or less, then decide CONTINUE or FIRE THRUSTERS. Your evidence is the pattern you find.';
+    }
+
+    if (question.includes('build') || question.includes('cup') || question.includes('prototype')) {
+      return 'For the build path, change only one thing at a time: leg width, padding, footpad size, or drop height. That way your test results tell you what actually improved the landing.';
+    }
+
+    if (question.includes('evidence') || question.includes('submit') || question.includes('reflect')) {
+      return 'Strong mission evidence includes a photo, a short video, a screenshot, a test table, or a link to your digital build. Add one sentence explaining what changed after testing.';
+    }
+
+    return 'Try turning your question into a mission test: What will you build, what will you measure, and what evidence will prove it worked?';
+  };
+
   const handleSend = () => {
     if (!message.trim()) return;
     
     const newChat = [...chat, { role: 'user' as const, text: message }];
+    const reply = getMissionReply(message);
     setChat(newChat);
     setMessage('');
 
-    // Simulate AI response
     setTimeout(() => {
-      setChat([...newChat, { role: 'ai' as const, text: "That's a great question! Let me help you with that mission." }]);
-    }, 1000);
+      setChat([...newChat, { role: 'ai' as const, text: reply }]);
+    }, 500);
   };
 
   return (
@@ -76,7 +114,7 @@ export default function MellunaAI() {
                   type="text" 
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                   placeholder="Ask me anything..."
                   className="w-full pl-4 pr-12 py-3 bg-slate-100 rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-blue/20"
                 />

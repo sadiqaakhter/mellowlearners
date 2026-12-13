@@ -140,7 +140,7 @@ export default function Home() {
             </p>
 
             <div className="mb-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/lms/learner" className="btn-primary inline-flex items-center justify-center gap-2">
+              <Link to="/lms/book/b1/story" className="btn-primary inline-flex items-center justify-center gap-2">
                 Try Book 1 Free <ArrowRight size={20} />
               </Link>
               <Link to="/schools" className="btn-secondary inline-flex items-center justify-center gap-2 bg-white">
@@ -368,9 +368,9 @@ export default function Home() {
           <NotebookPen className="mx-auto mb-5 text-brand-green" size={40} />
           <h2 className="mb-5 text-4xl font-black tracking-tight text-slate-950 lg:text-5xl">Start with the free moon mission.</h2>
           <p className="mx-auto mb-8 max-w-2xl text-lg font-medium leading-relaxed text-slate-600">
-            See the complete idea in action: book, stage navigation, challenge pathways, and the first version of the learner workspace.
+            Read Giffy’s illustrated story, fly Moonwalker, test a lander, and earn your mission badge. No sign-in needed.
           </p>
-          <Link to="/lms/learner" className="btn-primary inline-flex items-center justify-center gap-2">
+          <Link to="/lms/book/b1/story" className="btn-primary inline-flex items-center justify-center gap-2">
             Try Book 1 Free <ArrowRight size={20} />
           </Link>
         </div>

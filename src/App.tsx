@@ -10,6 +10,7 @@ import Contact from './pages/Contact';
 import LMSLogin from './pages/LMSLogin';
 import LearnerDashboard from './pages/LearnerDashboard';
 import BookWorkspace from './pages/BookWorkspace';
+import GiffyMission from './pages/GiffyMission';
 import Founder from './pages/Founder';
 
 function ScrollToTop() {
@@ -50,6 +51,8 @@ function AppContent() {
           <Route path="/lms" element={<LMSLogin />} />
           <Route path="/lms/learner" element={<LearnerDashboard />} />
           <Route path="/lms/book/:bookId" element={<BookRedirect />} />
+          <Route path="/lms/book/b1/:stage" element={<GiffyMission />} />
+          <Route path="/lms/book/:bookId/guides/:stage" element={<BookWorkspace />} />
           <Route path="/lms/book/:bookId/:stage" element={<BookWorkspace />} />
           <Route path="/lms/teacher" element={<div className="p-20 text-center">Teacher Dashboard (Coming Soon)</div>} />
           <Route path="/lms/parent" element={<div className="p-20 text-center">Parent Dashboard (Coming Soon)</div>} />
