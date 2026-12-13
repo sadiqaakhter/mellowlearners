@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, FlaskConical, Maximize2, Moon, Printer, Rocket, Sparkles, Trophy, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Compass, FlaskConical, Maximize2, Moon, Printer, Rocket, Sparkles, Trophy, X } from 'lucide-react';
+import GiffyExplore, { isMissionId, type MissionId } from './GiffyExplore';
 import MoonwalkerEmbed from '../components/MoonwalkerEmbed';
 import './giffy-mission.css';
 
@@ -9,17 +10,18 @@ const art = (name: string) => `${import.meta.env.BASE_URL}assets/book1/illustrat
 const image = (n: number) => `${import.meta.env.BASE_URL}assets/book1/story/spread-${n + 1}.webp`;
 const steps = [
   { id: 'story', name: 'Read', icon: BookOpen, label: 'Read the story' },
+  { id: 'explore', name: 'Explore', icon: Compass, label: 'Explore Real Landers' },
   { id: 'challenge', name: 'Fly', icon: Rocket, label: 'Pilot Moonwalker' },
   { id: 'tasks', name: 'Build & test', icon: FlaskConical, label: 'Build and test a paper-cup lander' },
   { id: 'reflection', name: 'Reflect', icon: Trophy, label: 'Mission debrief' },
 ] as const;
-const stages = ['story','challenge','tasks','reflection'] as const;
+const stages = ['story','explore','challenge','tasks','reflection'] as const;
 type Stage = typeof stages[number];
 type Flight = { speed: number; success: boolean };
 type Design = 'narrow'|'wide';
-type Save = { page: number; read: boolean; flights: Flight[]; trials: Design[]; reflection: string; nextTry: string; badge: boolean };
+type Save = { page: number; read: boolean; discoveries: MissionId[]; flights: Flight[]; trials: Design[]; reflection: string; nextTry: string; badge: boolean };
 const KEY = 'mellow-giffy-playground-v1';
-const blank: Save = { page:0, read:false, flights:[], trials:[], reflection:'', nextTry:'', badge:false };
+const blank: Save = { page:0, read:false, discoveries:[], flights:[], trials:[], reflection:'', nextTry:'', badge:false };
 function load(): Save {
   try {
     const o = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -27,6 +29,7 @@ function load(): Save {
     return { ...blank,
       page: Number.isInteger(o.page) && o.page >= 0 && o.page < 5 ? o.page : 0,
       read: o.read === true,
+      discoveries: Array.isArray(o.discoveries) ? [...new Set<MissionId>(o.discoveries.filter(isMissionId))] : [],
       flights: Array.isArray(o.flights) ? o.flights.filter((f: Flight) => f && Number.isFinite(f.speed) && typeof f.success === 'boolean').slice(-3) : [],
       trials: Array.isArray(o.dropTrials) ? o.dropTrials.filter((t: Design) => t === 'narrow' || t === 'wide').slice(-6) : [],
       reflection: typeof o.reflection === 'string' ? o.reflection.slice(0,650) : '',
@@ -71,7 +74,7 @@ export default function GiffyMission() {
   useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({...save,dropTrials:save.trials}));}catch{setStorage(false);}},[save]);
   useEffect(()=>()=>window.clearTimeout(timer.current),[]);
   const land=useCallback((speed:number,success:boolean)=>{set(s=>({...s,flights:[...s.flights,{speed,success}].slice(-3)}));},[]);
-  const done=[save.read,save.flights.length>0,new Set(save.trials).size===2,save.badge];
+  const done=[save.read,save.discoveries.length===4,save.flights.length>0,new Set(save.trials).size===2,save.badge];
   const nDone=done.filter(Boolean).length;
   const move=(dir:number)=>{setTurn(dir>0?'next':'prev');set(s=>({...s,page:Math.min(4,Math.max(0,s.page+dir))}));};
   const test=()=>{run(true);result(null);timer.current=window.setTimeout(()=>{set(s=>({...s,trials:[...new Set([...s.trials,choice])]}));result(choice);run(false);},650);};
@@ -88,14 +91,14 @@ export default function GiffyMission() {
         <img className="gm-hero-bg" src={art("moon-banner")} alt="" fetchPriority="high" />
         <div className="gm-hero-copy"><span className="gm-tag"><Moon size={15}/> BOOK 01 · FREE PLAYGROUND</span>
           <h1 id="gm-title">Giffy’s<br/><span>Moon Mission</span></h1>
-          <p>Can you help Giffy land safely? Read the adventure, fly Moonwalker, then build and test a lander like Giffy.</p>
-          <div className="gm-progress"><span>{nDone} of 4 mission steps complete</span><progress value={nDone} max={4} aria-label="Mission progress" /></div>
+          <p>Can you help Giffy land safely? Read the adventure, discover real Moon landers, then fly and build with Giffy.</p>
+          <div className="gm-progress"><span>{nDone} of {steps.length} mission steps complete</span><progress value={nDone} max={steps.length} aria-label="Mission progress" /></div>
         </div>
         <div className="gm-hero-art" aria-hidden="true"><img className="gm-mascot" src={art("giffy-welcome")} alt="" fetchPriority="high" /></div>
       </section>
       <nav className="gm-path" aria-label="Moon mission steps">{steps.map((item,i)=><Link key={item.id} to={go(item.id)} aria-current={stage===item.id?'step':undefined} aria-label={`Step ${i+1}: ${item.name}${done[i]?', complete':''}`}><span className="gm-path-icon">{done[i]?<Check size={20}/>:<item.icon size={20}/>}</span><span><small>STEP 0{i+1}</small>{item.name}</span></Link>)}</nav>
       <section id="mission-activity" className="gm-panel" aria-labelledby="gm-step-title">
-        <div className="gm-title-row"><span className="gm-kicker">MISSION STEP 0{idx+1} / 04</span><h2 id="gm-step-title">{steps[idx].label}</h2></div>
+        <div className="gm-title-row"><span className="gm-kicker">MISSION STEP 0{idx+1} / 0{steps.length}</span><h2 id="gm-step-title">{steps[idx].label}</h2></div>
         {stage==='story'&&<><p className="gm-lead">Explore all five original story spreads. Open the larger view if you’re reading on a phone.</p>
           <div className="gm-reader" tabIndex={0} aria-label="Illustrated story reader" onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}}}>
             <div className={`gm-page ${flip?'gm-fold gm-'+turn:''}`} key={save.page}><img src={image(save.page)} alt={`Original illustrated Giffy story spread ${save.page+1} of 5`} width="2048" height="1280" fetchPriority="high"/></div>
@@ -103,7 +106,11 @@ export default function GiffyMission() {
           </div>
           <div className="gm-tools"><button className="gm-btn soft" onClick={()=>zoom.current?.showModal()}><Maximize2 size={17}/> Enlarge page</button><label className="gm-toggle"><input type="checkbox" checked={flip} onChange={e=>setFlip(e.target.checked)}/> Paper-turn effect</label></div>
           <dialog className="gm-zoom" ref={zoom} aria-label="Enlarged story spread"><div><button className="gm-btn soft" onClick={()=>zoom.current?.close()}><X size={18}/> Close large view</button><span>Scroll across to read both pages.</span></div><img src={image(save.page)} alt={`Enlarged illustrated Giffy story spread ${save.page+1}`}/></dialog>
-          <div className="gm-action"><p>{save.page===4?'Finished the story? Take the controls in Moonwalker.':'Turn to the final spread to mark the reading step complete.'}</p>{save.page===4?<Link className="gm-btn solid" to={go('challenge')} onClick={()=>set(s=>({...s,read:true}))}>Story read · Fly Moonwalker <ArrowRight size={17}/></Link>:<Link className="gm-btn soft" to={go('challenge')}>Go straight to Moonwalker <ArrowRight size={17}/></Link>}</div>
+          <div className="gm-action"><p>{save.page===4?'Finished the story? Discover the real missions that reached the Moon.':'Turn to the final spread to mark the reading step complete.'}</p>{save.page===4?<Link className="gm-btn solid" to={go('explore')} onClick={()=>set(s=>({...s,read:true}))}>Story read · Explore landers <ArrowRight size={17}/></Link>:<Link className="gm-btn soft" to={go('explore')}>Go straight to Explore <ArrowRight size={17}/></Link>}</div>
+        </>}
+        {stage==='explore'&&<>
+          <GiffyExplore collected={save.discoveries} onDiscover={id=>set(s=>s.discoveries.includes(id)?s:{...s,discoveries:[...s.discoveries,id]})}/>
+          <div className="gm-action"><p>Ready to try a landing of your own?</p><Link className="gm-btn solid" to={go('challenge')}>Fly Moonwalker <ArrowRight size={17}/></Link></div>
         </>}
         {stage==='challenge'&&<><p className="gm-lead">Land on the glowing pad at <strong>2.0 m/s or slower</strong>. Watch the speed gauge and decide when to brake as you fly.</p><FlightMath/><MoonwalkerEmbed onLanding={land}/>
           <div className="gm-log"><h3><ClipboardList size={20}/> Flight log</h3><p role="status">{latest?`Latest: ${latest.speed.toFixed(1)} m/s. ${latest.success?'Soft landing!':'Try braking earlier or lining up with the pad.'}`:'Your first flight will appear here.'}</p>{save.flights.length>1&&<ol>{save.flights.map((f,i)=><li key={i}>{f.speed.toFixed(1)} m/s · {f.success?'Soft landing':'Retry'}</li>)}</ol>}</div>
@@ -154,7 +161,7 @@ export default function GiffyMission() {
               {error&&<p role="alert" className="gm-feedback">{error}</p>}
             </div>
           </div>
-          {save.badge&&<div className="gm-badge gm-report-badge" role="status"><Trophy size={34}/><div><strong>{nDone===4?'Moon Mission badge earned!':'Flight report saved!'}</strong><p>{nDone===4?'You read, flew, tested and reflected.':'Finish the remaining steps to earn the full mission badge.'} {storage?'Saved on this device.':''}</p></div></div>}
+          {save.badge&&<div className="gm-badge gm-report-badge" role="status"><Trophy size={34}/><div><strong>{nDone===steps.length?'Moon Mission badge earned!':'Flight report saved!'}</strong><p>{nDone===steps.length?'You read, explored, flew, tested and reflected.':'Finish the remaining steps to earn the full mission badge.'} {storage?'Saved on this device.':''}</p></div></div>}
           <div className="gm-action"><p>Flight reports help the next crew plan a better mission.</p><Link className="gm-btn soft" to={go('story')}>Return to the story <BookOpen size={17}/></Link></div></>}
       </section>
       <aside className="gm-help"><CircleHelp size={21}/><div><strong>For grown-ups and curious learners</strong><p>No account required. Progress stays on this browser. The extended workbook and project guides are optional.</p></div><Link className="gm-btn soft" to="/lms/book/b1/guides/story">Open workbook & guides <ArrowRight size={16}/></Link></aside>

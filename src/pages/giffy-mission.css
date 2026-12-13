@@ -83,3 +83,40 @@
  .gm-debrief-section{break-inside:avoid}
  .gm .gm-report-print{display:block!important}
 }
+
+/* Book 1 · original lavender cards and an accessible mission timeline. */
+.gm-path{grid-template-columns:repeat(5,minmax(0,1fr))}
+.gx-score{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:#efe5f9;color:#512c79;border:1px solid #e0d0ef;border-radius:999px;font-weight:850;font-size:.85rem}
+.gx-timeline{list-style:none;padding:0;margin:16px 0 7px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gx-station{min-width:0;display:flex;flex-direction:column}
+.gx-card{background:transparent;border:0;padding:0;perspective:950px;text-align:center;cursor:pointer;width:100%;height:clamp(257px,31vw,340px);border-radius:18px;color:#371b58}
+.gx-inner{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .46s cubic-bezier(.24,.64,.3,1)}
+.gx-card.is-flipped .gx-inner{transform:rotateY(180deg)}
+.gx-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 8px;border:1px solid #d9c3e6;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 40% 20%,#fbf6ff,#eee0f5 70%);box-shadow:0 7px 16px #4d235419;backface-visibility:hidden}
+.gx-front img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100% - 29px);border-radius:14px;image-rendering:auto}
+.gx-flip-hint,.gx-flip-back,.gx-kind{display:flex;align-items:center;justify-content:center;gap:4px;font-size:.69rem;font-weight:850;line-height:1.15}
+.gx-card:hover .gx-front{background:#f7ebfb;box-shadow:0 9px 23px #55247735}
+.gx-back{transform:rotateY(180deg);justify-content:start;background:#f9f3fb;padding:7px;gap:5px}
+.gx-back img{width:100%;height:46%;object-fit:cover;object-position:center;border-radius:11px;background:#251d38;display:block}
+.gx-kind{color:#5d3978;margin-top:2px;text-align:center}
+.gx-kind svg{flex-shrink:0}
+.gx-back strong{font-size:clamp(.77rem,1.5vw,1.05rem);line-height:1.12;overflow-wrap:anywhere}
+.gx-fact{display:block;font-size:clamp(.74rem,1.45vw,.94rem);line-height:1.27;color:#3a2b47;padding-inline:3px}
+.gx-flip-back{margin-top:auto;padding-bottom:3px;color:#593586}
+.gx-date{position:relative;display:grid;justify-items:center;gap:3px;margin:11px 0 0;color:#55347b;font-size:.86rem;font-weight:800;line-height:1.16}
+.gx-date::before{position:absolute;content:"";width:calc(100% + 12px);height:2px;background:#c0a1d4;top:29px;left:0}
+.gx-station:last-child .gx-date::before{width:100%}
+.gx-date strong{padding:3px 5px;color:#4f3172;border-radius:999px;background:#ebdef3;white-space:nowrap;max-width:100%;font-size:.78rem}
+.gx-dot{z-index:1;display:grid;place-items:center;width:14px;height:14px;background:#fcf7ff;color:#fff;border:2px solid #8052b1;border-radius:50%}
+.gx-dot:has(svg){background:#68499a}
+.gx-quiz{margin:19px 0 10px;padding:14px;border:1px solid #d4c1ea;background:#f2e9ff;border-radius:15px}
+.gx-quiz h3{margin:4px 0 9px;font-weight:900;font-size:1.04rem}
+.gx-options{display:flex;gap:6px;flex-wrap:wrap}
+.gx-quiz p{margin:9px 0 0;font-size:.88rem}
+.gx-sources{margin-top:16px;color:#5d4b70;font-size:.78rem}
+.gx-sources summary{cursor:pointer;min-height:38px;padding-block:8px;font-weight:800}
+.gx-sources a{text-decoration:underline}
+.gx-sources ul{padding:0 0 8px 18px;list-style:disc}
+.gx-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:685px){.gx-timeline{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 8px}.gx-station:nth-child(2) .gx-date::before{width:100%}.gx-date::before{width:calc(100% + 8px)}.gx-card{height:clamp(255px,59vw,295px)}.gx-face{border-radius:14px}}
+@media(prefers-reduced-motion:reduce){.gx-inner{transition:none}}
