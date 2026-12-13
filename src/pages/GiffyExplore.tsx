@@ -12,13 +12,20 @@ export type MissionId = typeof missions[number]['id'];
 export function isMissionId(id:unknown): id is MissionId {
   return missions.some(m=>m.id===id);
 }
+const research = {
+  apollo:{ url:'https://science.nasa.gov/resource/the-eagle-prepares-to-land/', prompt:'What year did Eagle land?', hint:'The date was July 20, 1969.' },
+  change:{ url:'https://science.nasa.gov/resource/first-look-change-4/', prompt:'What year did Chang’e 4 land?', hint:'NASA says it landed January 3, 2019.' },
+  chandrayaan:{ url:'https://science.nasa.gov/mission/chandrayaan-3/', prompt:'What year did Chandrayaan-3 land?', hint:'Look for August 23, 2023, the day Vikram landed.' },
+  artemis:{ url:'https://www.nasa.gov/humans-in-space/artemis/', prompt:'Is Artemis finished or ongoing?', hint:'NASA lists missions still ahead. The program is ongoing.' },
+} as const;
+const slotLabels=['First','Second','Third','Last'] as const;
 const deckOrder: MissionId[] = ['chandrayaan','apollo','artemis','change'];
 const mission = (id:MissionId) => missions.find(m=>m.id===id)!;
 const dragMission = (event:DragEvent, id:MissionId) => {
   event.dataTransfer.effectAllowed='move';
   event.dataTransfer.setData('text/plain',id);
 };
-function TimelinePuzzle() {
+function TimelinePuzzle({onFinish}:{onFinish:()=>void}) {
   const [slots,setSlots]=useState<(MissionId|null)[]>([null,null,null,null]);
   const [picked,setPicked]=useState<MissionId|null>(null);
   const [checked,setChecked]=useState(false);
@@ -28,7 +35,7 @@ function TimelinePuzzle() {
   const solved=checked&&correct===missions.length;
   const select=(id:MissionId)=>{
     setPicked(picked===id?null:id);
-    setStatus(picked===id?'Card put back.':`${mission(id).name} selected. Choose a year on the timeline.`);
+    setStatus(picked===id?'Card put back.':`${mission(id).name} selected. Choose a spot on the timeline.`);
   };
   const place=(id:MissionId,i:number)=>{
     setSlots(old=>{
@@ -38,7 +45,7 @@ function TimelinePuzzle() {
       return next;
     });
     setPicked(null);setChecked(false);
-    setStatus(`${mission(id).name} placed at ${missions[i].year}. Move any card to change your answer.`);
+    setStatus(`${mission(id).name} placed \“${slotLabels[i].toLowerCase()}\”. Move any card to change your answer.`);
   };
   const reset=()=>{
     setSlots([null,null,null,null]);setPicked(null);setChecked(false);
@@ -47,13 +54,13 @@ function TimelinePuzzle() {
   return <section className="gx-quiz gx-puzzle" aria-labelledby="gx-bonus">
     <span className="gm-kicker">TIMELINE CHALLENGE</span>
     <h3 id="gx-bonus">Put the Moon missions in order</h3>
-    <p>Drag a card onto a year, or tap a card and then tap a year. The flip cards above have the clues.</p>
+    <p>Drag the cards into order, from the earliest landing to the program that’s still going. You can also tap a card, then tap a spot.</p>
     <div className="gx-deck" role="group" aria-label="Mission cards to place">
       {deckOrder.map(id=>{
         const used=slots.includes(id);
         return <button type="button" key={id} className="gx-token" aria-pressed={picked===id} disabled={used} draggable={!used}
           onDragStart={e=>dragMission(e,id)} onClick={()=>select(id)} aria-label={`Pick ${mission(id).name}`}>
-          <img src={`${folder}${id}-illustration.webp`} alt="" draggable={false}/><b>{mission(id).name}</b><small>{used?'Placed':'Move card'}</small>
+          <img src={`${folder}${id}-illustration.webp`} alt="" draggable={false}/><b>{mission(id).name}</b><small>{mission(id).year} · {used?'Placed':'Move card'}</small>
         </button>;
       })}
     </div>
@@ -62,14 +69,14 @@ function TimelinePuzzle() {
         const id=slots[i], right=checked&&id===m.id, wrong=checked&&!!id&&!right;
         return <li key={m.year}>
           <button type="button" className={'gx-slot'+(right?' gx-right':wrong?' gx-wrong':'')+(picked?' gx-ready':'')}
-            aria-label={`${m.year}: ${id?mission(id).name:'empty slot'}${right?', correct':wrong?', try again':''}`}
+            aria-label={`${slotLabels[i]}: ${id?mission(id).name:'empty slot'}${right?', correct':wrong?', try again':''}`}
             aria-pressed={!!id&&picked===id}
             draggable={!!id}
             onDragStart={e=>{if(id)dragMission(e,id);}}
             onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect='move';}}
             onDrop={e=>{e.preventDefault();const dropped=e.dataTransfer.getData('text/plain');if(isMissionId(dropped))place(dropped,i);}}
             onClick={()=>{if(picked===id&&id)select(id);else if(picked)place(picked,i);else if(id)select(id);else setStatus('Pick a mission card first.');}}>
-            <span className="gx-slot-year">{m.year}</span>
+            <span className="gx-slot-year">{right?m.year:slotLabels[i]}</span>
             {id?<><img src={`${folder}${id}-illustration.webp`} alt="" draggable={false}/><b>{mission(id).name}</b></>:<><span className="gx-slot-plus" aria-hidden="true">+</span><span>Place card</span></>}
             {right&&<span className="gx-placement-result"><Check size={13}/> Correct</span>}
             {wrong&&<span className="gx-placement-result">Try again</span>}
@@ -78,26 +85,39 @@ function TimelinePuzzle() {
       })}
     </ol>
     <div className="gx-options">
-      <button type="button" className="gm-btn solid" disabled={!filled||solved} onClick={()=>{setChecked(true);setPicked(null);}}>{solved?'Timeline complete':'Check order'}</button>
+      <button type="button" className="gm-btn solid" disabled={!filled||solved} onClick={()=>{setChecked(true);setPicked(null);if(correct===missions.length)onFinish();}}>{solved?'Timeline complete':'Check order'}</button>
       <button type="button" className="gm-btn soft" onClick={reset}>{solved?'Play again':'Start over'}</button>
     </div>
     <p className={'gx-puzzle-status'+(solved?' gx-solved':'')} role="status">{solved?'Mission complete! All four are in the right order.':checked?`${correct} of 4 are in the right place. Move the cards marked “Try again”, then check again.`:status}</p>
   </section>;
 }
 
-export default function GiffyExplore({ collected,onDiscover }: {collected: readonly MissionId[];onDiscover:(id:MissionId)=>void}) {
+export default function GiffyExplore({ collected,onDiscover,onFinish }: {collected: readonly MissionId[];onDiscover:(id:MissionId)=>void;onFinish:()=>void}) {
   const [flipped,setFlipped]=useState<MissionId[]>([]);
+  const [entries,setEntries]=useState<Partial<Record<MissionId,string>>>({});
+  const [feedback,setFeedback]=useState<Partial<Record<MissionId,string>>>({});
   const all=collected.length===missions.length;
+  const submit=(id:MissionId)=>{
+    const entry=(entries[id]??'').trim().toLowerCase();
+    if(entry===mission(id).year.toLowerCase()){
+      onDiscover(id);
+      setFeedback(old=>({...old,[id]:'Card collected!'}));
+    }else{
+      setFeedback(old=>({...old,[id]:entry?'Not quite. Look at the NASA page or open the hint.':id==='artemis'?'Choose a status first.':'Enter the four-digit year first.'}));
+    }
+  };
+
   return <>
-    <p className="gm-lead">Flip each card to see a real mission image and discover what the mission did. Then use the clues to build your own timeline below.</p>
+    <p className="gm-lead">Flip a card, open its NASA mission page, and find the landing year. For Artemis, look for whether the program is still going. Collect all four to unlock the timeline.</p>
     <div className="gx-score" role="status" aria-live="polite"><Sparkles size={19}/> {all?'All 4 mission cards collected!':`${collected.length} of 4 mission cards collected`}</div>
-    <ol className="gx-timeline" aria-label="Moon landing timeline">
-      {missions.map(m=>{
+    <ol className="gx-timeline gx-hunt-cards" aria-label="Moon mission research cards">
+      {deckOrder.map(id=>{
+        const m=mission(id);
         const back=flipped.includes(m.id), seen=collected.includes(m.id);
-        const label=`${back?'Flip back:':'Reveal'} ${m.name}, ${m.year}`;
+        const label=`${back?'Flip back:':'Reveal'} ${m.name}`;
         return <li className="gx-station" key={m.id}>
-          <button type="button" draggable onDragStart={e=>dragMission(e,m.id)} className={'gx-card'+(back?' is-flipped':'')} aria-pressed={back} aria-label={label} aria-describedby={back?`gx-note-${m.id}`:undefined}
-            onClick={()=>{setFlipped(items=>back?items.filter(d=>d!==m.id):[...items,m.id]);if(!back)onDiscover(m.id);}}>
+          <button type="button" className={'gx-card'+(back?' is-flipped':'')} aria-pressed={back} aria-label={label} aria-describedby={back?`gx-note-${m.id}`:undefined}
+            onClick={()=>{setFlipped(items=>back?items.filter(d=>d!==m.id):[...items,m.id]);}}>
             <span className="gx-inner">
               <span className="gx-face gx-front" aria-hidden={back}>
                 <img src={`${folder}${m.id}-illustration.webp`} alt="" draggable={false} width="116" height="157"/>
@@ -112,11 +132,20 @@ export default function GiffyExplore({ collected,onDiscover }: {collected: reado
               </span>
             </span>
           </button>
-          <div className="gx-date"><strong>{m.name}</strong><span className="gx-dot" aria-hidden="true">{seen&&<Check size={12}/>}</span><span>{m.year}</span>{seen&&<span className="gx-sr">Collected</span>}</div>
+          <div className="gx-hunt-label"><strong>{m.name}</strong>{seen&&<span><Check size={13}/> {m.year} · Collected</span>}</div>
+          {back&&!seen&&<form className="gx-research" onSubmit={event=>{event.preventDefault();submit(m.id);}} noValidate>
+            <label htmlFor={`gx-entry-${m.id}`}>{research[m.id].prompt}</label>
+            <a className="gx-research-link" href={research[m.id].url} target="_blank" rel="noopener noreferrer">Open NASA mission page ↗ <span className="gx-sr">(new tab)</span></a>
+            {m.id==='artemis'?<select id={`gx-entry-${m.id}`} value={entries[m.id]??''} onChange={e=>setEntries(old=>({...old,[m.id]:e.target.value}))}><option value="">Choose a status</option><option value="Finished">Finished</option><option value="Ongoing">Ongoing</option></select>:<input id={`gx-entry-${m.id}`} inputMode="numeric" maxLength={4} autoComplete="off" placeholder="Four-digit year" value={entries[m.id]??''} onChange={e=>setEntries(old=>({...old,[m.id]:e.target.value.replace(/[^0-9]/g,'')}))}/>}
+            <button className="gm-btn soft" type="submit">Check answer</button>
+            <details className="gx-hint"><summary>Need a hint?</summary><p>{research[m.id].hint}</p></details>
+            {feedback[m.id]&&<p className="gx-research-feedback" role="status">{feedback[m.id]}</p>}
+          </form>}
+          {seen&&<span className="gx-sr" role="status">{m.name}: Card collected.</span>}
         </li>;
       })}
     </ol>
-    <TimelinePuzzle/>
+    {all?<TimelinePuzzle onFinish={onFinish}/>:<div className="gx-puzzle-lock"><strong>Timeline locked</strong><span>Find the answers for all four cards to unlock it.</span></div>}
     <details className="gx-sources"><summary>Photo credits and sources</summary><ul>{missions.map(m=><li key={m.id}><a href={m.source}>{m.title}</a> · {m.credit}{"license" in m&&<> · <a href={m.license}>{m.licenseLabel}</a></>}</li>)}</ul></details>
   </>;
 }

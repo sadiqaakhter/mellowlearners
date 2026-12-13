@@ -151,3 +151,16 @@
  .gx-slot{min-height:108px}
  .gx-slot img,.gx-token img{height:39px}
 }
+
+.gx-hunt-cards .gx-station{align-items:stretch}
+.gx-hunt-label{display:flex;min-height:35px;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 8px;text-align:center;font-size:.84rem;color:#4b3068;padding:7px 0}
+.gx-hunt-label span{display:inline-flex;align-items:center;gap:4px;background:#e6f5ec;color:#205739;padding:3px 6px;border-radius:999px;font-size:.68rem;font-weight:850}
+.gx-research{display:grid;align-content:start;gap:6px;padding:9px;background:#faf5fd;border:1px solid #e3d4ec;border-radius:10px;color:#452e61}
+.gx-research label{font-size:.79rem;font-weight:850;line-height:1.2}
+.gx-research-link{font-size:.73rem;text-underline-offset:2px;text-decoration:underline;font-weight:750}
+.gx-research input,.gx-research select{min-width:0;width:100%;border:1px solid #c9b4dc;border-radius:7px;font:inherit;font-size:.84rem;color:#342449;padding:6px;min-height:38px;background:white}
+.gx-research .gm-btn{min-height:41px;padding-inline:4px;font-size:.77rem}
+.gx-hint,.gx-research-feedback{font-size:.75rem;line-height:1.35}
+.gx-hint summary{cursor:pointer;min-height:26px;font-weight:800}
+.gx-hint p,.gx-research-feedback{margin:0}
+.gx-puzzle-lock{margin:16px 0 8px;padding:12px;display:grid;gap:2px;border:1px dashed #ae93c0;border-radius:12px;background:#f4ebfa;color:#4e3668;font-size:.85rem}

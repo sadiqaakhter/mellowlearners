@@ -19,17 +19,17 @@ const stages = ['story','explore','challenge','tasks','reflection'] as const;
 type Stage = typeof stages[number];
 type Flight = { speed: number; success: boolean };
 type Design = 'narrow'|'wide';
-type Save = { page: number; read: boolean; discoveries: MissionId[]; flights: Flight[]; trials: Design[]; reflection: string; nextTry: string; badge: boolean };
+type Save = { page: number; read: boolean; discoveries: MissionId[]; timelineFinished:boolean; flights: Flight[]; trials: Design[]; reflection: string; nextTry: string; badge: boolean };
 const KEY = 'mellow-giffy-playground-v1';
-const blank: Save = { page:0, read:false, discoveries:[], flights:[], trials:[], reflection:'', nextTry:'', badge:false };
+const blank: Save = { page:0, read:false, discoveries:[], timelineFinished:false, flights:[], trials:[], reflection:'', nextTry:'', badge:false };
 function load(): Save {
   try {
     const o = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (!o || typeof o !== 'object') return blank;
     return { ...blank,
       page: Number.isInteger(o.page) && o.page >= 0 && o.page < 5 ? o.page : 0,
-      read: o.read === true,
-      discoveries: Array.isArray(o.discoveries) ? [...new Set<MissionId>(o.discoveries.filter(isMissionId))] : [],
+      read: o.read === true, timelineFinished:o.timelineFinished===true,
+      discoveries: Array.isArray(o.researchedMissions) ? [...new Set<MissionId>(o.researchedMissions.filter(isMissionId))] : [],
       flights: Array.isArray(o.flights) ? o.flights.filter((f: Flight) => f && Number.isFinite(f.speed) && typeof f.success === 'boolean').slice(-3) : [],
       trials: Array.isArray(o.dropTrials) ? o.dropTrials.filter((t: Design) => t === 'narrow' || t === 'wide').slice(-6) : [],
       reflection: typeof o.reflection === 'string' ? o.reflection.slice(0,650) : '',
@@ -71,10 +71,10 @@ export default function GiffyMission() {
   const [error,setError] = useState('');
   const timer=useRef<number|undefined>(undefined);
   const zoom=useRef<HTMLDialogElement>(null);
-  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({...save,dropTrials:save.trials}));}catch{setStorage(false);}},[save]);
+  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({...save,dropTrials:save.trials,researchedMissions:save.discoveries}));}catch{setStorage(false);}},[save]);
   useEffect(()=>()=>window.clearTimeout(timer.current),[]);
   const land=useCallback((speed:number,success:boolean)=>{set(s=>({...s,flights:[...s.flights,{speed,success}].slice(-3)}));},[]);
-  const done=[save.read,save.discoveries.length===4,save.flights.length>0,new Set(save.trials).size===2,save.badge];
+  const done=[save.read,save.timelineFinished,save.flights.length>0,new Set(save.trials).size===2,save.badge];
   const nDone=done.filter(Boolean).length;
   const move=(dir:number)=>{setTurn(dir>0?'next':'prev');set(s=>({...s,page:Math.min(4,Math.max(0,s.page+dir))}));};
   const test=()=>{run(true);result(null);timer.current=window.setTimeout(()=>{set(s=>({...s,trials:[...new Set([...s.trials,choice])]}));result(choice);run(false);},650);};
@@ -109,7 +109,7 @@ export default function GiffyMission() {
           <div className="gm-action"><p>{save.page===4?'Finished the story? Discover the real missions that reached the Moon.':'Turn to the final spread to mark the reading step complete.'}</p>{save.page===4?<Link className="gm-btn solid" to={go('explore')} onClick={()=>set(s=>({...s,read:true}))}>Story read · Explore landers <ArrowRight size={17}/></Link>:<Link className="gm-btn soft" to={go('explore')}>Go straight to Explore <ArrowRight size={17}/></Link>}</div>
         </>}
         {stage==='explore'&&<>
-          <GiffyExplore collected={save.discoveries} onDiscover={id=>set(s=>s.discoveries.includes(id)?s:{...s,discoveries:[...s.discoveries,id]})}/>
+          <GiffyExplore collected={save.discoveries} onFinish={()=>set(s=>({...s,timelineFinished:true}))} onDiscover={id=>set(s=>s.discoveries.includes(id)?s:{...s,discoveries:[...s.discoveries,id]})}/>
           <div className="gm-action"><p>Ready to try a landing of your own?</p><Link className="gm-btn solid" to={go('challenge')}>Fly Moonwalker <ArrowRight size={17}/></Link></div>
         </>}
         {stage==='challenge'&&<><p className="gm-lead">Land on the glowing pad at <strong>2.0 m/s or slower</strong>. Watch the speed gauge and decide when to brake as you fly.</p><FlightMath/><MoonwalkerEmbed onLanding={land}/>
