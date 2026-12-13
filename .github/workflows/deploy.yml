@@ -38,6 +38,12 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: './dist'
+          name: pages-${{ github.run_id }}-${{ github.run_attempt }}
+      # Allow GitHub to index the freshly uploaded artifact before Pages reads it.
+      - name: Wait for the Pages artifact
+        run: sleep 25
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: pages-${{ github.run_id }}-${{ github.run_attempt }}
