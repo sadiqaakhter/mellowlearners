@@ -4,8 +4,8 @@ import { Camera, Check, RotateCw, Sparkles } from 'lucide-react';
 const folder = `${import.meta.env.BASE_URL}assets/book1/explore/`;
 const missions = [
   { id:'apollo', name:'Apollo', year:'1969', title:'Apollo 11 · Eagle', note:'The first humans landed on the Moon.', imageLabel:'NASA photo from lunar orbit', alt:'The gold and black Apollo 11 lunar module, Eagle, seen from another spacecraft.', source:'https://science.nasa.gov/resource/the-eagle-prepares-to-land/', credit:'NASA' },
-  { id:'change', name:'Chang’e', year:'2019', title:'Chang’e 4', note:'The first soft landing on the far side of the Moon.', imageLabel:'NASA orbital photo', alt:'A NASA orbital image with arrows pointing to the Chang’e 4 lander and Yutu 2 rover.', source:'https://www.nasa.gov/history/15-years-ago-lunar-reconnaissance-orbiter-begins-moon-mapping-mission/', credit:'NASA / Goddard / Arizona State University' },
-  { id:'chandrayaan', name:'Chandrayaan', year:'2023', title:'Chandrayaan-3 · Vikram', note:'India’s lander touched down near the Moon’s south polar region.', imageLabel:'NASA orbital photo', alt:'The Chandrayaan-3 landing site from lunar orbit. The lander is a small dark spot in the marked area.', source:'https://www.nasa.gov/image-article/nasas-lro-observes-chandrayaan-3-landing-site/', credit:'NASA / Goddard / Arizona State University' },
+  { id:'change', name:'Chang’e', year:'2019', title:'Chang’e 4 · Yutu-2', note:'Yutu-2 explored the far side after the first soft landing there.', imageLabel:'Rover on the Moon', alt:'The wheeled Yutu-2 rover on the Moon, with its solar panels and camera mast visible.', source:'https://commons.wikimedia.org/wiki/File:Yutu-2.jpg', credit:'CNSA via IAU (cropped)', license:'https://creativecommons.org/licenses/by/4.0/', licenseLabel:'CC BY 4.0', photo:'yutu-2.webp' },
+  { id:'chandrayaan', name:'Chandrayaan', year:'2023', title:'Chandrayaan-3 · Pragyan', note:'Pragyan explored near the Moon’s south polar region after Vikram landed.', imageLabel:'Rover on the Moon', alt:'The Pragyan rover on the lunar surface, filmed from the Vikram lander.', source:'https://www.isro.gov.in/ISRO_EN/Ch3_Video_Lunar_Orbit_Insertion.html', credit:'ISRO (cropped video still)', license:'https://www.isro.gov.in/Copyright_Policy.html', licenseLabel:'Image use policy', photo:'pragyan.webp' },
   { id:'artemis', name:'Artemis', year:'Ongoing', title:'Artemis · Blue Moon', note:'NASA’s Artemis program is building and testing landers for future Moon missions.', imageLabel:'Training cabin on Earth', alt:'The full-size Blue Moon crew cabin prototype inside a NASA training facility, with yellow stairs.', source:'https://www.nasa.gov/directorates/esdmd/artemis-campaign-development-division/human-landing-system-program/industry-moon-lander-training-cabin-lands-at-nasa-for-artemis/', credit:'NASA' },
 ] as const;
 export type MissionId = typeof missions[number]['id'];
@@ -17,7 +17,7 @@ export default function GiffyExplore({ collected,onDiscover }: {collected: reado
   const [answer,setAnswer]=useState<MissionId|null>(null);
   const all=collected.length===missions.length;
   return <>
-    <p className="gm-lead">Flip each card to see a real NASA image and discover what the mission did. Collect all four to unlock Giffy’s bonus question.</p>
+    <p className="gm-lead">Flip each card to see a real mission image and discover what the mission did. Collect all four to unlock Giffy’s bonus question.</p>
     <div className="gx-score" role="status" aria-live="polite"><Sparkles size={19}/> {all?'All 4 mission cards collected!':`${collected.length} of 4 mission cards collected`}</div>
     <ol className="gx-timeline" aria-label="Moon landing timeline">
       {missions.map(m=>{
@@ -32,7 +32,7 @@ export default function GiffyExplore({ collected,onDiscover }: {collected: reado
                 <span className="gx-flip-hint"><RotateCw size={14}/> Flip card</span>
               </span>
               <span className="gx-face gx-back" aria-hidden={!back}>
-                <img src={`${folder}${m.id}-photo.webp`} alt={m.alt} width="440" height="340"/>
+                <img src={`${folder}${"photo" in m ? m.photo : m.id+"-photo.webp"}`} alt={m.alt} width="440" height="340"/>
                 <span className="gx-kind"><Camera size={13}/> {m.imageLabel}</span>
                 <strong>{m.title}</strong>
                 <span className="gx-fact" id={`gx-note-${m.id}`}>{m.note}</span>
@@ -48,6 +48,6 @@ export default function GiffyExplore({ collected,onDiscover }: {collected: reado
       <div className="gx-options">{missions.map(m=><button type="button" key={m.id} className="gm-btn soft" aria-pressed={answer===m.id} onClick={()=>setAnswer(m.id)}>{m.name}</button>)}</div>
       <p role="status">{answer==='change'?'That’s right! Chang’e 4 landed on the far side in 2019.':answer?'Not quite. Flip the cards and look again.':'Use the timeline cards to find the clue.'}</p>
     </section>}
-    <details className="gx-sources"><summary>Photo credits and NASA sources</summary><ul>{missions.map(m=><li key={m.id}><a href={m.source}>{m.title}</a> · {m.credit}</li>)}</ul></details>
+    <details className="gx-sources"><summary>Photo credits and sources</summary><ul>{missions.map(m=><li key={m.id}><a href={m.source}>{m.title}</a> · {m.credit}{"license" in m&&<> · <a href={m.license}>{m.licenseLabel}</a></>}</li>)}</ul></details>
   </>;
 }
