@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Compass, FlaskConical, Maximize2, Moon, Printer, Rocket, Sparkles, Trophy, X } from 'lucide-react';
+import GiffyDataLab, { type RoundId } from './GiffyDataLab';
 import GiffyExplore, { isMissionId, type MissionId } from './GiffyExplore';
 import MoonwalkerEmbed from '../components/MoonwalkerEmbed';
 import './giffy-mission.css';
@@ -12,16 +13,15 @@ const steps = [
   { id: 'story', name: 'Read', icon: BookOpen, label: 'Read the story' },
   { id: 'explore', name: 'Explore', icon: Compass, label: 'Explore Real Landers' },
   { id: 'challenge', name: 'Fly', icon: Rocket, label: 'Pilot Moonwalker' },
-  { id: 'tasks', name: 'Build & test', icon: FlaskConical, label: 'Build and test a paper-cup lander' },
-  { id: 'reflection', name: 'Reflect', icon: Trophy, label: 'Mission debrief' },
+  { id: 'tasks', name: 'Mission Data Lab', icon: FlaskConical, label: 'Mission Data Lab: Choose the Best Lander' },
+  { id: 'reflection', name: 'Debrief', icon: Trophy, label: 'Mission debrief' },
 ] as const;
 const stages = ['story','explore','challenge','tasks','reflection'] as const;
 type Stage = typeof stages[number];
 type Flight = { speed: number; success: boolean };
-type Design = 'narrow'|'wide';
-type Save = { page: number; read: boolean; discoveries: MissionId[]; timelineFinished:boolean; flights: Flight[]; trials: Design[]; reflection: string; nextTry: string; badge: boolean };
+type Save = { page: number; read: boolean; discoveries: MissionId[]; timelineFinished:boolean; flights: Flight[]; labRounds: RoundId[]; legacyLabCredit: boolean; physicalTest: string; reflection: string; nextTry: string; badge: boolean };
 const KEY = 'mellow-giffy-playground-v1';
-const blank: Save = { page:0, read:false, discoveries:[], timelineFinished:false, flights:[], trials:[], reflection:'', nextTry:'', badge:false };
+const blank: Save = { page:0, read:false, discoveries:[], timelineFinished:false, flights:[], labRounds:[], legacyLabCredit:false, physicalTest:'', reflection:'', nextTry:'', badge:false };
 function load(): Save {
   try {
     const o = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -31,18 +31,13 @@ function load(): Save {
       read: o.read === true, timelineFinished:o.timelineFinished===true,
       discoveries: Array.isArray(o.researchedMissions) ? [...new Set<MissionId>(o.researchedMissions.filter(isMissionId))] : [],
       flights: Array.isArray(o.flights) ? o.flights.filter((f: Flight) => f && Number.isFinite(f.speed) && typeof f.success === 'boolean').slice(-3) : [],
-      trials: Array.isArray(o.dropTrials) ? o.dropTrials.filter((t: Design) => t === 'narrow' || t === 'wide').slice(-6) : [],
+      labRounds: Array.isArray(o.labRounds) ? [...new Set<RoundId>(o.labRounds.filter((n: unknown): n is RoundId => n===1||n===2))] : [],
+      legacyLabCredit: o.legacyLabCredit===true || (Array.isArray(o.dropTrials) && o.dropTrials.includes('narrow') && o.dropTrials.includes('wide')),
+      physicalTest: typeof o.physicalTest === 'string' ? o.physicalTest.slice(0,320) : '',
       reflection: typeof o.reflection === 'string' ? o.reflection.slice(0,650) : '',
       nextTry: typeof o.nextTry === 'string' ? o.nextTry.slice(0,280) : '', badge: o.badge === true,
     };
   } catch { return blank; }
-}
-const designs = {
-  narrow: { name: 'Narrow stance', outcome: 'Tipped over' },
-  wide: { name: 'Wide stance', outcome: 'Stayed upright' },
-};
-function Lander({ tipped=false, narrow=false, className='' }: { tipped?: boolean; narrow?: boolean; className?: string }) {
-  return <img className={'gm-book-lander '+className} src={art(tipped?'task4-tipped':narrow?'task4-narrow':'task4-upright')} alt="" decoding="async" />;
 }
 function FlightMath(){
   return <details className="gm-flight-math">
@@ -64,20 +59,14 @@ export default function GiffyMission() {
   const [save,set] = useState(load);
   const [flip,setFlip] = useState(false);
   const [turn,setTurn] = useState('next');
-  const [choice,setChoice] = useState<Design>('narrow');
-  const [testing,run] = useState(false);
-  const [outcome,result] = useState<Design|null>(null);
   const [storage,setStorage] = useState(true);
   const [error,setError] = useState('');
-  const timer=useRef<number|undefined>(undefined);
   const zoom=useRef<HTMLDialogElement>(null);
-  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({...save,dropTrials:save.trials,researchedMissions:save.discoveries}));}catch{setStorage(false);}},[save]);
-  useEffect(()=>()=>window.clearTimeout(timer.current),[]);
+  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({...save,researchedMissions:save.discoveries}));}catch{setStorage(false);}},[save]);
   const land=useCallback((speed:number,success:boolean)=>{set(s=>({...s,flights:[...s.flights,{speed,success}].slice(-3)}));},[]);
-  const done=[save.read,save.timelineFinished,save.flights.length>0,new Set(save.trials).size===2,save.badge];
+  const done=[save.read,save.timelineFinished,save.flights.length>0,save.labRounds.length===2||save.legacyLabCredit,save.badge];
   const nDone=done.filter(Boolean).length;
   const move=(dir:number)=>{setTurn(dir>0?'next':'prev');set(s=>({...s,page:Math.min(4,Math.max(0,s.page+dir))}));};
-  const test=()=>{run(true);result(null);timer.current=window.setTimeout(()=>{set(s=>({...s,trials:[...new Set([...s.trials,choice])]}));result(choice);run(false);},650);};
   const go=(id:Stage)=>`${BASE}/${id}`;
   const latest=save.flights.at(-1);
   return <div className="gm">
@@ -91,7 +80,7 @@ export default function GiffyMission() {
         <img className="gm-hero-bg" src={art("moon-banner")} alt="" fetchPriority="high" />
         <div className="gm-hero-copy"><span className="gm-tag"><Moon size={15}/> BOOK 01 · FREE PLAYGROUND</span>
           <h1 id="gm-title">Giffy’s<br/><span>Moon Mission</span></h1>
-          <p>Can you help Giffy land safely? Read the adventure, discover real Moon landers, then fly and build with Giffy.</p>
+          <p>Can you help Giffy land safely? Read the adventure, discover real Moon landers, then fly and choose the best lander for the mission.</p>
           <div className="gm-progress"><span>{nDone} of {steps.length} mission steps complete</span><progress value={nDone} max={steps.length} aria-label="Mission progress" /></div>
         </div>
         <div className="gm-hero-art" aria-hidden="true"><img className="gm-mascot" src={art("giffy-welcome")} alt="" fetchPriority="high" /></div>
@@ -114,17 +103,12 @@ export default function GiffyMission() {
         </>}
         {stage==='challenge'&&<><p className="gm-lead">Land on the glowing pad at <strong>2.0 m/s or slower</strong>. Watch the speed gauge and decide when to brake as you fly.</p><FlightMath/><MoonwalkerEmbed onLanding={land}/>
           <div className="gm-log"><h3><ClipboardList size={20}/> Flight log</h3><p role="status">{latest?`Latest: ${latest.speed.toFixed(1)} m/s. ${latest.success?'Soft landing!':'Try braking earlier or lining up with the pad.'}`:'Your first flight will appear here.'}</p>{save.flights.length>1&&<ol>{save.flights.map((f,i)=><li key={i}>{f.speed.toFixed(1)} m/s · {f.success?'Soft landing':'Retry'}</li>)}</ol>}</div>
-          <div className="gm-action"><p>You don’t need a perfect landing to move on. Every attempt is evidence.</p><Link className="gm-btn solid" to={go('tasks')}>Open the design lab <ArrowRight size={17}/></Link></div></>}
+          <div className="gm-action"><p>You don’t need a perfect landing to move on. Every attempt is evidence. The paper-cup build in Task 4 stays offline.</p><Link className="gm-btn solid" to={go('tasks')}>Open Mission Data Lab <ArrowRight size={17}/></Link></div></>}
         {stage==='tasks'&&<>
-          <div className="gm-task-intro"><div><span className="gm-task-label">FROM BOOK 1 · TASK 4: CUSHION THE CRASH</span><p className="gm-lead">Giffy made a lander with a paper cup, straw legs, soft padding and footpads. Keep the drop height at <strong>20 cm</strong> and change just one thing: how far apart the feet sit.</p></div><img src={art("giffy-builder")} alt="" loading="lazy" /></div>
-          <details className="gm-book-reference"><summary>See the original illustration from the book</summary><figure><img src={art("task4-original")} alt="The printed activity: drop a paper-cup lander from 20 centimetres and observe whether it lands upright or tips." loading="lazy" /><figcaption>Giffy’s Moon Adventure · Task 4: Cushion the Crash</figcaption></figure><ol className="gm-build-notes"><li>Make a capsule from a paper cup. Tape on straw legs and add cotton or tissue underneath.</li><li>Give the legs footpads. Drop the model from 20 cm onto a clear, flat surface.</li><li>Change the stance, keep the height and padding the same, and compare what happens.</li></ol></details>
-          <div className="gm-designs">{(Object.keys(designs) as Design[]).map(d=><button className="gm-design" key={d} aria-pressed={choice===d} onClick={()=>{setChoice(d);result(null);}} disabled={testing}><Lander narrow={d==='narrow'}/><span className={'gm-stance '+d} aria-hidden="true"/><strong>{designs[d].name}</strong><span>{save.trials.includes(d)?designs[d].outcome:'Not tested yet'}</span></button>)}</div>
-          <div className={`gm-drop ${testing?'is-testing':outcome==='narrow'?'is-tipped':outcome==='wide'?'is-stable':''}`} aria-hidden="true"><span>TRAINING DROP · 20 CM</span><div className="gm-drop-platform"/><div className="gm-drop-ship"><Lander narrow={choice==='narrow'} tipped={outcome==='narrow'}/></div></div>
-          <div className="gm-tools"><button className="gm-btn solid" onClick={test} disabled={testing}>{testing?'Testing…':`Test ${designs[choice].name.toLowerCase()}`}</button><span>{new Set(save.trials).size} / 2 designs tested</span></div>
-          <p role="status" className="gm-feedback">{outcome?`${designs[outcome].name}: ${designs[outcome].outcome.toLowerCase()}. ${outcome==='narrow'?'Try spreading the feet farther apart.':'A wider base helped this lander stay balanced.'}`:'Pick a stance and watch what happens. This is a simulation; your real model may behave differently.'}</p>
-          <div className="gm-action"><p>Use both results in your mission report.</p><Link className="gm-btn solid" to={go('reflection')}>Write the report <ArrowRight size={17}/></Link></div></>}
+          <GiffyDataLab completed={save.labRounds} onFinish={id=>set(s=>s.labRounds.includes(id)?s:{...s,labRounds:[...s.labRounds,id]})}/>
+          <div className="gm-action"><p>{save.labRounds.length===2?'Bring one piece of evidence to your mission report.':'You can return to the lab any time.'}</p><Link className="gm-btn solid" to={go('reflection')}>Open Mission Debrief <ArrowRight size={17}/></Link></div></>}
         {stage==='reflection'&&<>
-          <p className="gm-lead gm-debrief-intro">A debrief is a short report you write after a mission. Check your flight readings, then tell Mission Control what you noticed and what you’ll try next.</p>
+          <p className="gm-lead gm-debrief-intro">A debrief is a short report you write after a mission. Check your flight and lab results, then tell Mission Control what you noticed and what you’ll try next.</p>
           <div className="gm-debrief">
             <header className="gm-debrief-head">
               <div><span className="gm-debrief-id">MISSION CONTROL / LOG 01</span><h3>Moonwalker Flight Report</h3></div>
@@ -139,13 +123,13 @@ export default function GiffyMission() {
               <dl className="gm-debrief-readings">
                 <div><dt>Touchdown speed</dt><dd>{latest?`${latest.speed.toFixed(2)} m/s`:'Not recorded'}</dd></div>
                 <div><dt>Landing result</dt><dd>{latest?(latest.success?'Soft landing':'Try again'):'No flight yet'}</dd></div>
-                <div><dt>Drop test · 20 cm</dt><dd>{save.trials.length===2?'Narrow tipped; wide stood':save.trials[0]==='narrow'?'Narrow tipped':save.trials[0]==='wide'?'Wide stood':'Not run yet'}</dd></div>
+                <div><dt>Mission Data Lab</dt><dd>{save.labRounds.length===2?'Mission 1: B · Mission 2: C':save.labRounds.includes(1)?'Mission 1: B':'Not recorded'}</dd></div>
               </dl>
               <p className="gm-debrief-link">{latest?'Readings from your latest Moonwalker landing.':<>No numbers yet? <Link to={go('challenge')}>Fly Moonwalker</Link> to record a landing.</>}</p>
             </section>
             <section className="gm-debrief-section gm-debrief-entry">
               <h4><span>03</span><label htmlFor="gm-report">What happened?</label></h4>
-              <p id="gm-report-tip">Use one clue from your flight or drop test.</p>
+              <p id="gm-report-tip">Use one clue from your flight or the Mission Data Lab.</p>
               <textarea id="gm-report" aria-describedby="gm-report-tip" maxLength={650} rows={3} value={save.reflection} onChange={e=>{setError('');set(s=>({...s,reflection:e.target.value,badge:false}));}} placeholder="I noticed that…"/>
               <p className="gm-report-print">{save.reflection || 'Not recorded'}</p>
             </section>
@@ -155,13 +139,19 @@ export default function GiffyMission() {
               <textarea id="gm-next" aria-describedby="gm-next-tip" maxLength={280} rows={2} value={save.nextTry} onChange={e=>{setError('');set(s=>({...s,nextTry:e.target.value,badge:false}));}} placeholder="Next time I’ll…"/>
               <p className="gm-report-print">{save.nextTry || 'Not recorded'}</p>
             </section>
+            <section className="gm-debrief-section gm-debrief-entry">
+              <h4><span>05</span><label htmlFor="gm-physical">Paper-cup lander test (optional)</label></h4>
+              <p id="gm-physical-tip">If you did Task 4 in the book, note your drop height, what happened, and one change you made.</p>
+              <textarea id="gm-physical" aria-describedby="gm-physical-tip" maxLength={320} rows={2} value={save.physicalTest} onChange={e=>{setError('');set(s=>({...s,physicalTest:e.target.value,badge:false}));}} placeholder="My lander…"/>
+              <p className="gm-report-print">{save.physicalTest || 'Not recorded'}</p>
+            </section>
             <div className="gm-debrief-controls">
               {!save.badge&&<button className="gm-btn solid" onClick={()=>{if(!save.reflection.trim()||!save.nextTry.trim()){setError('Add one observation and one thing you’ll try next.');return;}set(s=>({...s,badge:true}));}}>Save flight report <Check size={18}/></button>}
               {save.badge&&<button className="gm-btn soft" onClick={()=>window.print()}><Printer size={17}/> Print flight report</button>}
               {error&&<p role="alert" className="gm-feedback">{error}</p>}
             </div>
           </div>
-          {save.badge&&<div className="gm-badge gm-report-badge" role="status"><Trophy size={34}/><div><strong>{nDone===steps.length?'Moon Mission badge earned!':'Flight report saved!'}</strong><p>{nDone===steps.length?'You read, explored, flew, tested and reflected.':'Finish the remaining steps to earn the full mission badge.'} {storage?'Saved on this device.':''}</p></div></div>}
+          {save.badge&&<div className="gm-badge gm-report-badge" role="status"><Trophy size={34}/><div><strong>{nDone===steps.length?'Moon Mission badge earned!':'Flight report saved!'}</strong><p>{nDone===steps.length?'You read, explored, flew, compared designs and reflected.':'Finish the remaining steps to earn the full mission badge.'} {storage?'Saved on this device.':''}</p></div></div>}
           <div className="gm-action"><p>Flight reports help the next crew plan a better mission.</p><Link className="gm-btn soft" to={go('story')}>Return to the story <BookOpen size={17}/></Link></div></>}
       </section>
       <aside className="gm-help"><CircleHelp size={21}/><div><strong>For grown-ups and curious learners</strong><p>No account required. Progress stays on this browser. The extended workbook and project guides are optional.</p></div><Link className="gm-btn soft" to="/lms/book/b1/guides/story">Open workbook & guides <ArrowRight size={16}/></Link></aside>
