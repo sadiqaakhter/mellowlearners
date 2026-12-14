@@ -25,10 +25,10 @@ const dragMission = (event:DragEvent, id:MissionId) => {
   event.dataTransfer.effectAllowed='move';
   event.dataTransfer.setData('text/plain',id);
 };
-function TimelinePuzzle({onFinish}:{onFinish:()=>void}) {
-  const [slots,setSlots]=useState<(MissionId|null)[]>([null,null,null,null]);
+function TimelinePuzzle({onFinish,previouslySolved}:{onFinish:()=>void;previouslySolved:boolean}) {
+  const [slots,setSlots]=useState<(MissionId|null)[]>(()=>previouslySolved?missions.map(m=>m.id):[null,null,null,null]);
   const [picked,setPicked]=useState<MissionId|null>(null);
-  const [checked,setChecked]=useState(false);
+  const [checked,setChecked]=useState(previouslySolved);
   const [status,setStatus]=useState('Put the missions in order, from the earliest to today.');
   const filled=slots.every(Boolean);
   const correct=slots.filter((id,i)=>id===missions[i].id).length;
@@ -92,7 +92,7 @@ function TimelinePuzzle({onFinish}:{onFinish:()=>void}) {
   </section>;
 }
 
-export default function GiffyExplore({ collected,onDiscover,onFinish }: {collected: readonly MissionId[];onDiscover:(id:MissionId)=>void;onFinish:()=>void}) {
+export default function GiffyExplore({ collected,onDiscover,onFinish,timelineFinished }: {collected: readonly MissionId[];onDiscover:(id:MissionId)=>void;onFinish:()=>void;timelineFinished:boolean}) {
   const [flipped,setFlipped]=useState<MissionId[]>([]);
   const [entries,setEntries]=useState<Partial<Record<MissionId,string>>>({});
   const [feedback,setFeedback]=useState<Partial<Record<MissionId,string>>>({});
@@ -145,7 +145,7 @@ export default function GiffyExplore({ collected,onDiscover,onFinish }: {collect
         </li>;
       })}
     </ol>
-    {all?<TimelinePuzzle onFinish={onFinish}/>:<div className="gx-puzzle-lock"><strong>Timeline locked</strong><span>Find the answers for all four cards to unlock it.</span></div>}
+    {all?<TimelinePuzzle onFinish={onFinish} previouslySolved={timelineFinished}/>:<div className="gx-puzzle-lock"><strong>Timeline locked</strong><span>Find the answers for all four cards to unlock it.</span></div>}
     <details className="gx-sources"><summary>Photo credits and sources</summary><ul>{missions.map(m=><li key={m.id}><a href={m.source}>{m.title}</a> · {m.credit}{"license" in m&&<> · <a href={m.license}>{m.licenseLabel}</a></>}</li>)}</ul></details>
   </>;
 }

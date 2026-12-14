@@ -164,3 +164,10 @@
 .gx-hint summary{cursor:pointer;min-height:26px;font-weight:800}
 .gx-hint p,.gx-research-feedback{margin:0}
 .gx-puzzle-lock{margin:16px 0 8px;padding:12px;display:grid;gap:2px;border:1px dashed #ae93c0;border-radius:12px;background:#f4ebfa;color:#4e3668;font-size:.85rem}
+.gm-path{grid-template-columns:repeat(6,minmax(0,1fr))}
+.gm #gm-step-title{scroll-margin-top:20px}
+.gm-step-submit>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gm-progress-report ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;list-style:none;padding:0;margin:7px 0;color:#354e65;font-size:.88rem}
+.gm-progress-report p{margin-top:6px;overflow-wrap:anywhere}
+@media(max-width:740px){.gm-path{grid-template-columns:repeat(3,minmax(0,1fr))}.gm-path a{min-height:52px}}
+@media(max-width:410px){.gm-progress-report ul{grid-template-columns:1fr}}
