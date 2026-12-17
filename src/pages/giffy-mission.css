@@ -75,7 +75,7 @@
 @media(max-width:360px){.gm-debrief-readings{grid-template-columns:1fr 1fr}.gm-debrief-readings>div:last-child{grid-column:1/-1}}
 @media print{
  body:has(.gm-debrief),.gm:has(.gm-debrief){background:#fff!important}
- .gm:has(.gm-debrief) :is(.gm-top,.gm-skip,.gm-hero,.gm-path,.gm-title-row,.gm-debrief-intro,.gm-debrief-controls,.gm-submit-frame,.gm-debrief textarea,.gm-debrief-entry h4+p,.gm-debrief-link,.gm-report-badge,.gm-action,.gm-help,.gm-footer){display:none!important}
+ .gm:has(.gm-debrief) :is(.gm-top,.gm-skip,.gm-hero,.gm-path,.gm-title-row,.gm-debrief-intro,.gm-debrief-controls,.gm-debrief textarea,.gm-debrief-entry h4+p,.gm-debrief-link,.gm-report-badge,.gm-action,.gm-help,.gm-footer){display:none!important}
  .gm:has(.gm-debrief) :is(.gm-main,.gm-panel){width:auto;margin:0;padding:0;box-shadow:none;border:0}
  .gm-debrief{box-shadow:none;border:1px solid #a8b6c2;width:100%;max-width:none}
  .gm-debrief-head{background:#fff!important;color:#14253e}
@@ -172,17 +172,32 @@
 @media(max-width:740px){.gm-path{grid-template-columns:repeat(3,minmax(0,1fr))}.gm-path a{min-height:52px}}
 @media(max-width:410px){.gm-progress-report ul{grid-template-columns:1fr}}
 
-/* Mission hand-in: each pose has its own space beside the activity action. */
-.gm-submit-frame{--gm-submit-pose:clamp(102px,19vw,172px);display:grid;width:min(100%,640px);grid-template-columns:minmax(0,1fr) var(--gm-submit-pose);align-items:center;gap:clamp(10px,3vw,30px);margin-top:18px;padding:10px clamp(12px,3vw,26px);border:1px solid #e7d9f4;border-radius:18px;background:radial-gradient(ellipse at 96% 100%,#ebdcfc 0,transparent 52%),#faf6ff}
-.gm-submit-copy{min-width:0;display:grid;gap:8px;justify-items:start}
-.gm-submit-copy > p{margin:0;font-size:.89rem;line-height:1.5;overflow-wrap:anywhere}
+/* The activity closes with a balanced writing surface and an original Giffy scene. */
+.gm-submit-frame{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;width:100%;margin-top:20px;border:1px solid #e1d5ee;border-radius:22px;overflow:hidden;background:#fcf9ff}
+.gm-submit-copy{min-width:0;align-content:center;display:grid;gap:12px;padding:clamp(18px,3.2vw,34px)}
+.gm-submit-copy > p{margin:0;font-size:.96rem;line-height:1.55;overflow-wrap:anywhere}
 .gm-submit-copy > p[role=status]:not(.gdt-saved){color:var(--sub)}
+.gm-submit-frame .gm-submit-heading{margin:0;color:#332053;font-size:clamp(1.25rem,2.35vw,1.75rem);letter-spacing:-.025em;line-height:1.2;font-weight:850}
+.gm-submit-copy > .gm-btn{justify-self:start}
 .gm-submit-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
 .gm-submit-frame .gm-btn{text-align:center}
 .gm-submit-frame .gm-btn svg{flex:none}
-.gm-submit-art{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 6px #542c7730)}
-.gm-debrief-controls .gm-submit-frame{margin-top:0}
-@media(max-width:450px){
-  .gm-submit-frame{--gm-submit-pose:clamp(88px,29vw,105px);gap:8px;padding:8px 10px;border-radius:14px}
-  .gm-submit-frame .gm-btn{padding-inline:8px}
+.gm-submit-scene{position:relative;display:grid;place-items:center;isolation:isolate;min-height:235px;overflow:hidden;background:
+  radial-gradient(ellipse at 54% 37%,#fff9ff 0%,transparent 62%),
+  linear-gradient(152deg,#f2eaff 0%,#e9dbfb 57%,#d9c8f2 100%)}
+.gm-submit-scene::before{content:"";position:absolute;left:9%;right:9%;top:25%;bottom:22%;border:1px solid #8869ae33;border-radius:50%;transform:rotate(-18deg);z-index:-1;pointer-events:none}
+.gm-submit-art{display:block;width:min(92%,400px);height:auto;aspect-ratio:1;object-fit:contain;margin:12px;pointer-events:none;filter:drop-shadow(0 12px 14px #65478638)}
+.gm-debrief>.gm-submit-frame{border-radius:0;border-inline:0;margin:0}
+.gm-debrief .gm-submit-copy{padding:0;gap:0}
+.gm-debrief .gm-submit-copy>.gm-debrief-entry:first-child{border-top:0}
+.gm-debrief .gm-debrief-controls{background:transparent}
+@media(max-width:650px){
+  .gm-submit-frame{grid-template-columns:minmax(0,1fr);border-radius:17px}
+  .gm-submit-copy{padding:18px}
+  .gm-submit-scene{min-height:190px}
+  .gm-submit-art{width:min(68%,218px);margin:6px}
+}
+@media print {
+  .gm-debrief>.gm-submit-frame,.gm-debrief .gm-submit-copy{display:block;border:0;overflow:visible;background:none;padding:0}
+  .gm-debrief .gm-submit-scene{display:none!important}
 }

@@ -1,7 +1,9 @@
-.gdl{max-width:1000px}
+.gdl{min-width:0}
 .gdl-fieldset{min-width:0;padding:0;border:0;margin:0}
-.gdl-fieldset legend,.gdl-editor label{font-size:1.16rem;color:#39255e;font-weight:900}
-.gdl-test-note,.gdl-editor>p{color:#564b67;line-height:1.55;margin:4px 0 12px}
+.gdl-fieldset legend{font-size:1.16rem;color:#39255e;font-weight:900}
+.gdl-editor label{font:inherit;color:inherit}
+.gdl-test-note{color:#564b67;line-height:1.55;margin:4px 0 12px}
+.gdl-editor>p:not(.gm-feedback){color:#564b67;line-height:1.55;margin:6px 0 14px}
 .gdl-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .gdl-card{display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer;padding:12px;border:2px solid #e2d5ed;background:#fcf9ff;border-radius:16px;color:#352249}
 .gdl-card:hover{border-color:#9b72ca}
@@ -21,7 +23,7 @@
 .gdl-marks{display:flex;gap:3px}
 .gdl-marks>span{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;color:#7d4455;background:#f6e4eb;font-weight:800}
 .gdl-marks>.landed{background:#ddf1e6;color:#226345}
-.gdl-editor{margin-top:15px;border:1px solid #e0d2ed;padding:clamp(12px,3vw,19px);border-radius:14px;background:#fff}
+.gdl-editor{min-width:0}.gdl-editor .gm-submit-buttons{margin-top:14px}.gdl-editor .gdl-saved{display:block;margin-top:8px}
 .gdl-editor textarea{display:block;width:100%;background:#fcfaff;border:1px solid #b6a3cc;border-radius:9px;padding:9px;resize:vertical;color:#30233e}
 .gdl-editor textarea:focus-visible{outline:2px solid #7144ac;outline-offset:2px}
 

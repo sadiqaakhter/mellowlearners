@@ -73,10 +73,10 @@ export default function GiffyDetective({giffyArt,submitted,onSubmit}:{giffyArt:s
       <p>Open an original source to check Melluna’s latest answer. Use one below or paste a research link you found.</p>
       <ul className="gdt-sources">{sources.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">NASA: {source.name} <ExternalLink size={13} aria-hidden="true"/></a><button type="button" onClick={()=>{setUrl(source.url);setError('');}} aria-label={`Use NASA: ${source.name}`}>Use link</button></li>)}</ul>
       <label htmlFor="gdt-url">Research source link</label><input id="gdt-url" type="url" value={url} onChange={e=>{setUrl(e.target.value);setError('');}} maxLength={500} placeholder="https://…"/>
-      <h4>3. Write your detective review</h4>
-      <label htmlFor="gdt-verdict">What did you decide?</label><select id="gdt-verdict" value={verdict} onChange={e=>{setVerdict(e.target.value);setError('');}}><option value="">Choose a verdict</option>{verdicts.map(v=><option key={v}>{v}</option>)}</select>
-      <label htmlFor="gdt-review">How helpful was Melluna’s answer? What did your source show?</label><textarea id="gdt-review" rows={3} value={review} maxLength={600} onChange={e=>{setReview(e.target.value);setError('');}} placeholder="Melluna helped me… My source showed…"/>
       <GiffySubmitFrame art={giffyArt}>
+        <h4 className="gm-submit-heading">3. Write your detective review</h4>
+        <div><label htmlFor="gdt-verdict">What did you decide?</label><select id="gdt-verdict" value={verdict} onChange={e=>{setVerdict(e.target.value);setError('');}}><option value="">Choose a verdict</option>{verdicts.map(v=><option key={v}>{v}</option>)}</select></div>
+        <div><label htmlFor="gdt-review">How helpful was Melluna’s answer? What did your source show?</label><textarea id="gdt-review" rows={4} value={review} maxLength={600} onChange={e=>{setReview(e.target.value);setError('');}} placeholder="Melluna helped me… My source showed…"/></div>
         {error&&<p className="gdt-error" role="alert">{error}</p>}
         <button type="submit" className="gm-btn solid">Submit AI Detective <Check size={17} aria-hidden="true"/></button>
         {saved&&<p className="gdt-saved" role="status"><Check size={16} aria-hidden="true"/> AI Detective submitted.</p>}

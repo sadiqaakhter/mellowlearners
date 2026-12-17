@@ -166,37 +166,37 @@ export default function GiffyMission() {
               </dl>
               <p className="gm-debrief-link">{reported?'Readings from your submitted Moonwalker flight.':<>No submission yet? <Link to={go('challenge')}>Open Flight</Link> to submit an attempt.</>}</p>
             </section>
-            <section className="gm-debrief-section gm-debrief-entry">
-              <h4><span>03</span><label htmlFor="gm-report">What happened?</label></h4>
-              <p id="gm-report-tip">Use one clue from your flight or the Mission Data Lab.</p>
-              <textarea id="gm-report" aria-describedby="gm-report-tip" maxLength={650} rows={3} value={save.reflection} onChange={e=>{setError('');set(s=>({...s,reflection:e.target.value,badge:false}));}} placeholder="I noticed that…"/>
-              <p className="gm-report-print">{save.reflection || 'Not recorded'}</p>
-            </section>
-            <section className="gm-debrief-section gm-debrief-entry">
-              <h4><span>04</span><label htmlFor="gm-next">What will you try next?</label></h4>
-              <p id="gm-next-tip">Pick one thing to change on your next attempt.</p>
-              <textarea id="gm-next" aria-describedby="gm-next-tip" maxLength={280} rows={2} value={save.nextTry} onChange={e=>{setError('');set(s=>({...s,nextTry:e.target.value,badge:false}));}} placeholder="Next time I’ll…"/>
-              <p className="gm-report-print">{save.nextTry || 'Not recorded'}</p>
-            </section>
-            <section className="gm-debrief-section gm-debrief-entry">
-              <h4><span>05</span><label htmlFor="gm-physical">Paper-cup lander test (optional)</label></h4>
-              <p id="gm-physical-tip">If you did Task 4 in the book, note your drop height, what happened, and one change you made.</p>
-              <textarea id="gm-physical" aria-describedby="gm-physical-tip" maxLength={320} rows={2} value={save.physicalTest} onChange={e=>{setError('');set(s=>({...s,physicalTest:e.target.value,badge:false}));}} placeholder="My lander…"/>
-              <p className="gm-report-print">{save.physicalTest || 'Not recorded'}</p>
-            </section>
+            <GiffySubmitFrame art={stepArt}>
+              <section className="gm-debrief-section gm-debrief-entry">
+                <h4><span>03</span><label htmlFor="gm-report">What happened?</label></h4>
+                <p id="gm-report-tip">Use one clue from your flight or the Mission Data Lab.</p>
+                <textarea id="gm-report" aria-describedby="gm-report-tip" maxLength={650} rows={3} value={save.reflection} onChange={e=>{setError('');set(s=>({...s,reflection:e.target.value,badge:false}));}} placeholder="I noticed that…"/>
+                <p className="gm-report-print">{save.reflection || 'Not recorded'}</p>
+              </section>
+              <section className="gm-debrief-section gm-debrief-entry">
+                <h4><span>04</span><label htmlFor="gm-next">What will you try next?</label></h4>
+                <p id="gm-next-tip">Pick one thing to change on your next attempt.</p>
+                <textarea id="gm-next" aria-describedby="gm-next-tip" maxLength={280} rows={2} value={save.nextTry} onChange={e=>{setError('');set(s=>({...s,nextTry:e.target.value,badge:false}));}} placeholder="Next time I’ll…"/>
+                <p className="gm-report-print">{save.nextTry || 'Not recorded'}</p>
+              </section>
+              <section className="gm-debrief-section gm-debrief-entry">
+                <h4><span>05</span><label htmlFor="gm-physical">Paper-cup lander test (optional)</label></h4>
+                <p id="gm-physical-tip">If you did Task 4 in the book, note your drop height, what happened, and one change you made.</p>
+                <textarea id="gm-physical" aria-describedby="gm-physical-tip" maxLength={320} rows={2} value={save.physicalTest} onChange={e=>{setError('');set(s=>({...s,physicalTest:e.target.value,badge:false}));}} placeholder="My lander…"/>
+                <p className="gm-report-print">{save.physicalTest || 'Not recorded'}</p>
+              </section>
+              <div className="gm-debrief-controls">
+                  {!save.badge&&<button className="gm-btn solid" onClick={()=>{if(!save.reflection.trim()||!save.nextTry.trim()){setError('Add one observation and one thing you’ll try next.');return;}set(s=>({...s,badge:true}));}}>Submit Debrief <Check size={18}/></button>}
+                  {save.badge&&<button className="gm-btn soft" onClick={()=>window.print()}><Printer size={17}/> Print flight report</button>}
+                  {error&&<p role="alert" className="gm-feedback">{error}</p>}
+              </div>
+            </GiffySubmitFrame>
             <section className="gm-debrief-section gm-progress-report">
               <h4><span>06</span> Book 1 submissions</h4>
               <ul>{steps.map((item,i)=><li key={item.id}><strong>{item.name}</strong>: {done[i]?'Submitted':'Not submitted'}</li>)}</ul>
               {save.lab&&<p><strong>Lander decision:</strong> Prototype {save.lab.prototype}. {save.lab.reason}</p>}
               {save.detective&&<p><strong>AI Detective review:</strong> {save.detective.verdict}. {save.detective.review}{save.detective.sourceUrl&&<> · Source: {save.detective.sourceUrl}</>}</p>}
             </section>
-            <div className="gm-debrief-controls">
-              <GiffySubmitFrame art={stepArt}>
-                {!save.badge&&<button className="gm-btn solid" onClick={()=>{if(!save.reflection.trim()||!save.nextTry.trim()){setError('Add one observation and one thing you’ll try next.');return;}set(s=>({...s,badge:true}));}}>Submit Debrief <Check size={18}/></button>}
-                {save.badge&&<button className="gm-btn soft" onClick={()=>window.print()}><Printer size={17}/> Print flight report</button>}
-                {error&&<p role="alert" className="gm-feedback">{error}</p>}
-              </GiffySubmitFrame>
-            </div>
           </div>
           {save.badge&&<div className="gm-badge gm-report-badge" role="status"><Trophy size={34}/><div><strong>{nDone===steps.length?'Moon Mission badge earned!':'Flight report saved!'}</strong><p>{nDone===steps.length?'You submitted all six Book 1 activities.':'Submit the remaining steps to earn the mission badge.'} {storage?'Saved on this device.':''}</p></div></div>}
           <div className="gm-action"><p>Flight reports help the next crew plan a better mission.</p><Link className="gm-btn soft" to={go('story')}>Return to the story <BookOpen size={17}/></Link></div></>}

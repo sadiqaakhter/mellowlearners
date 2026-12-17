@@ -38,11 +38,11 @@ export default function GiffyDataLab({giffyArt,submitted,onSubmit}:{giffyArt:str
           <span className="gdl-test-record"><strong>{d.successful} of 5 landed</strong><span className="gdl-marks" aria-hidden="true">{Array.from({length:5},(_,i)=><span key={i} className={i<d.successful?'landed':''}>{i<d.successful?'✓':'×'}</span>)}</span></span>
         </label>)}</div>
       </fieldset>
-      <div className="gdl-editor">
-        <label htmlFor="gdl-reason">Why did you choose this lander?</label>
-        <p id="gdl-reason-help">Use a number from the test data and say what mattered to you: carrying less mass, landing successfully, or balancing both. There’s no single right choice if you can explain it with evidence.</p>
-        <textarea id="gdl-reason" aria-describedby="gdl-reason-help" rows={3} maxLength={650} value={reason} onChange={e=>{setReason(e.target.value);setError('');}} placeholder="I chose Prototype… because…"/>
-        <GiffySubmitFrame art={giffyArt}>
+      <GiffySubmitFrame art={giffyArt}>
+        <div className="gdl-editor">
+          <h3 className="gm-submit-heading"><label htmlFor="gdl-reason">Why did you choose this lander?</label></h3>
+          <p id="gdl-reason-help">Use a number from the test data and say what mattered to you: carrying less mass, landing successfully, or balancing both. There’s no single right choice if you can explain it with evidence.</p>
+          <textarea id="gdl-reason" aria-describedby="gdl-reason-help" rows={4} maxLength={650} value={reason} onChange={e=>{setReason(e.target.value);setError('');}} placeholder="I chose Prototype… because…"/>
           {error&&<p role="alert" className="gm-feedback">{error}</p>}
           <div className="gm-submit-buttons">
             <button className="gm-btn solid" type="submit">Submit Mission Data Lab <Check size={17}/></button>
@@ -50,8 +50,8 @@ export default function GiffyDataLab({giffyArt,submitted,onSubmit}:{giffyArt:str
           </div>
           {saved&&<span className="gdl-saved" role="status">Choice and reason submitted.</span>}
           {submitted&&!saved&&<span className="gdl-saved" role="status">Submit again to save your changes.</span>}
-        </GiffySubmitFrame>
-      </div>
+        </div>
+      </GiffySubmitFrame>
     </form>
     <div className="gdl-extras">
       <details className="gdl-note"><summary><Pencil size={18} aria-hidden="true"/> Bonus: sketch Prototype D</summary><p>In your book, draw a design that keeps one lander’s strength and improves one weakness. What would you test first?</p></details>
