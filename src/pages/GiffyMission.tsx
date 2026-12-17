@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Compass, FlaskConical, Maximize2, Microscope, Moon, Printer, Rocket, Sparkles, Trophy, X } from 'lucide-react';
 import GiffyDataLab, { type LabSubmission } from './GiffyDataLab';
 import GiffyDetective, { type DetectiveSubmission } from './GiffyDetective';
+import GiffySubmitFrame from './GiffySubmitFrame';
 import GiffyExplore, { isMissionId, type MissionId } from './GiffyExplore';
 import MoonwalkerEmbed from '../components/MoonwalkerEmbed';
 import './giffy-mission.css';
@@ -71,12 +72,12 @@ function FlightMath(){
     </div>
   </details>;
 }
-function StepSubmission({label,ready,submitted,resubmit=false,hint,next,to,onSubmit}:{label:string;ready:boolean;submitted:boolean;resubmit?:boolean;hint:string;next:string;to:string;onSubmit:()=>void}){
-  return <div className="gm-action gm-step-submit">
+function StepSubmission({giffyArt,label,ready,submitted,resubmit=false,hint,next,to,onSubmit}:{giffyArt:string;label:string;ready:boolean;submitted:boolean;resubmit?:boolean;hint:string;next:string;to:string;onSubmit:()=>void}){
+  return <GiffySubmitFrame art={giffyArt}>
     <p role="status">{resubmit?'You have a new attempt. Submit it to update your report.':submitted?`${label} submitted.`:ready?'Ready to submit and mark this step complete.':hint}</p>
-    <div><button type="button" className="gm-btn solid" disabled={!ready||(submitted&&!resubmit)} onClick={onSubmit}>Submit {label} <Check size={17}/></button>
+    <div className="gm-submit-buttons"><button type="button" className="gm-btn solid" disabled={!ready||(submitted&&!resubmit)} onClick={onSubmit}>Submit {label} <Check size={17}/></button>
     {submitted&&<Link className="gm-btn soft" to={to}>Next: {next} <ArrowRight size={17}/></Link>}</div>
-  </div>;
+  </GiffySubmitFrame>;
 }
 export default function GiffyMission() {
   const {stage: raw} = useParams();
@@ -123,10 +124,7 @@ export default function GiffyMission() {
       </section>
       <nav className="gm-path" aria-label="Moon mission steps">{steps.map((item,i)=><Link key={item.id} to={go(item.id)} aria-current={stage===item.id?'step':undefined} aria-label={`Step ${i+1}: ${item.name}${done[i]?', complete':''}`}><span className="gm-path-icon">{done[i]?<Check size={20}/>:<item.icon size={20}/>}</span><span><small>STEP 0{i+1}</small>{item.name}</span></Link>)}</nav>
       <section id="mission-activity" className="gm-panel" aria-labelledby="gm-step-title">
-        <div className={`gm-title-row${stage === 'detective' ? '' : ' gm-title-with-art'}`}>
-          <div><span className="gm-kicker">MISSION STEP 0{idx+1} / 0{steps.length}</span><h2 id="gm-step-title" ref={activityHeading} tabIndex={-1}>{steps[idx].label}</h2></div>
-          {stage !== 'detective' && <img className="gm-step-art" src={stepArt} alt="" width="128" height="128" decoding="async" />}
-        </div>
+        <div className="gm-title-row"><span className="gm-kicker">MISSION STEP 0{idx+1} / 0{steps.length}</span><h2 id="gm-step-title" ref={activityHeading} tabIndex={-1}>{steps[idx].label}</h2></div>
         {stage==='story'&&<><p className="gm-lead">Explore all five original story spreads. Open the larger view if you’re reading on a phone.</p>
           <div className="gm-reader" tabIndex={0} aria-label="Illustrated story reader" onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}}}>
             <div className={`gm-page ${flip?'gm-fold gm-'+turn:''}`} key={save.page}><img src={image(save.page)} alt={`Original illustrated Giffy story spread ${save.page+1} of 5`} width="2048" height="1280" fetchPriority="high"/></div>
@@ -134,16 +132,16 @@ export default function GiffyMission() {
           </div>
           <div className="gm-tools"><button className="gm-btn soft" onClick={()=>zoom.current?.showModal()}><Maximize2 size={17}/> Enlarge page</button><label className="gm-toggle"><input type="checkbox" checked={flip} onChange={e=>setFlip(e.target.checked)}/> Paper-turn effect</label></div>
           <dialog className="gm-zoom" ref={zoom} aria-label="Enlarged story spread"><div><button className="gm-btn soft" onClick={()=>zoom.current?.close()}><X size={18}/> Close large view</button><span>Scroll across to read both pages.</span></div><img src={image(save.page)} alt={`Enlarged illustrated Giffy story spread ${save.page+1}`}/></dialog>
-          <StepSubmission label="Reading" ready={save.page===4} submitted={save.read} hint="Read to the last spread to submit this step." next="Explore" to={go('explore')} onSubmit={()=>set(s=>({...s,read:true}))}/>
+          <StepSubmission giffyArt={stepArt} label="Reading" ready={save.page===4} submitted={save.read} hint="Read to the last spread to submit this step." next="Explore" to={go('explore')} onSubmit={()=>set(s=>({...s,read:true}))}/>
         </>}
         {stage==='explore'&&<>
           <GiffyExplore collected={save.discoveries} timelineFinished={save.timelineFinished} onFinish={()=>set(s=>({...s,timelineFinished:true}))} onDiscover={id=>set(s=>s.discoveries.includes(id)?s:{...s,discoveries:[...s.discoveries,id]})}/>
-          <StepSubmission label="Exploration" ready={save.timelineFinished} submitted={save.exploreSubmitted} hint="Find all four missions and finish the timeline to submit." next="Fly" to={go('challenge')} onSubmit={()=>set(s=>({...s,exploreSubmitted:true}))}/>
+          <StepSubmission giffyArt={stepArt} label="Exploration" ready={save.timelineFinished} submitted={save.exploreSubmitted} hint="Find all four missions and finish the timeline to submit." next="Fly" to={go('challenge')} onSubmit={()=>set(s=>({...s,exploreSubmitted:true}))}/>
         </>}
         {stage==='challenge'&&<><p className="gm-lead">Land on the glowing pad at <strong>2.0 m/s or slower</strong>. Watch the speed gauge and decide when to brake as you fly.</p><FlightMath/><MoonwalkerEmbed onLanding={land}/>
           <div className="gm-log"><h3><ClipboardList size={20}/> Flight log</h3><p role="status">{latest?`Latest: ${latest.speed.toFixed(1)} m/s. ${latest.success?'Soft landing!':'Try braking earlier or lining up with the pad.'}`:'Your first flight will appear here.'}</p>{save.flights.length>1&&<ol>{save.flights.map((f,i)=><li key={i}>{f.speed.toFixed(1)} m/s · {f.success?'Soft landing':'Retry'}</li>)}</ol>}</div>
-          <StepSubmission label="Flight" ready={!!latest} submitted={!!reported} resubmit={!!latest&&!!reported&&(latest.speed!==reported.speed||latest.success!==reported.success)} hint="Finish one flight attempt to submit. It doesn’t have to be a perfect landing." next="Mission Data Lab" to={go('tasks')} onSubmit={()=>{if(latest)set(s=>({...s,flightSubmitted:latest}));}}/></>}
-        {stage==='tasks'&&<GiffyDataLab submitted={save.lab} onSubmit={lab=>set(s=>({...s,lab}))}/>}
+          <StepSubmission giffyArt={stepArt} label="Flight" ready={!!latest} submitted={!!reported} resubmit={!!latest&&!!reported&&(latest.speed!==reported.speed||latest.success!==reported.success)} hint="Finish one flight attempt to submit. It doesn’t have to be a perfect landing." next="Mission Data Lab" to={go('tasks')} onSubmit={()=>{if(latest)set(s=>({...s,flightSubmitted:latest}));}}/></>}
+        {stage==='tasks'&&<GiffyDataLab giffyArt={stepArt} submitted={save.lab} onSubmit={lab=>set(s=>({...s,lab}))}/>}
         {stage==='detective'&&<>
           <GiffyDetective giffyArt={stepArt} submitted={save.detective} onSubmit={detective=>set(s=>({...s,detective}))}/>
           {save.detective&&<div className="gm-action"><p>Your AI Detective review has been submitted.</p><Link className="gm-btn soft" to={go('reflection')}>Next: Debrief <ArrowRight size={17}/></Link></div>}
@@ -193,9 +191,11 @@ export default function GiffyMission() {
               {save.detective&&<p><strong>AI Detective review:</strong> {save.detective.verdict}. {save.detective.review}{save.detective.sourceUrl&&<> · Source: {save.detective.sourceUrl}</>}</p>}
             </section>
             <div className="gm-debrief-controls">
-              {!save.badge&&<button className="gm-btn solid" onClick={()=>{if(!save.reflection.trim()||!save.nextTry.trim()){setError('Add one observation and one thing you’ll try next.');return;}set(s=>({...s,badge:true}));}}>Submit Debrief <Check size={18}/></button>}
-              {save.badge&&<button className="gm-btn soft" onClick={()=>window.print()}><Printer size={17}/> Print flight report</button>}
-              {error&&<p role="alert" className="gm-feedback">{error}</p>}
+              <GiffySubmitFrame art={stepArt}>
+                {!save.badge&&<button className="gm-btn solid" onClick={()=>{if(!save.reflection.trim()||!save.nextTry.trim()){setError('Add one observation and one thing you’ll try next.');return;}set(s=>({...s,badge:true}));}}>Submit Debrief <Check size={18}/></button>}
+                {save.badge&&<button className="gm-btn soft" onClick={()=>window.print()}><Printer size={17}/> Print flight report</button>}
+                {error&&<p role="alert" className="gm-feedback">{error}</p>}
+              </GiffySubmitFrame>
             </div>
           </div>
           {save.badge&&<div className="gm-badge gm-report-badge" role="status"><Trophy size={34}/><div><strong>{nDone===steps.length?'Moon Mission badge earned!':'Flight report saved!'}</strong><p>{nDone===steps.length?'You submitted all six Book 1 activities.':'Submit the remaining steps to earn the mission badge.'} {storage?'Saved on this device.':''}</p></div></div>}

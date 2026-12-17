@@ -1,3 +1,4 @@
+import GiffySubmitFrame from './GiffySubmitFrame';
 import { useState, type FormEvent } from 'react';
 import { ArrowRight, BookOpen, Check, Pencil } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -11,7 +12,7 @@ const designs = [
 export type PrototypeId = (typeof designs)[number]['id'];
 export type LabSubmission = { prototype: PrototypeId; reason: string };
 
-export default function GiffyDataLab({submitted,onSubmit}:{submitted:LabSubmission|null;onSubmit:(value:LabSubmission)=>void}) {
+export default function GiffyDataLab({giffyArt,submitted,onSubmit}:{giffyArt:string;submitted:LabSubmission|null;onSubmit:(value:LabSubmission)=>void}) {
   const [selected, select]=useState<PrototypeId|''>(submitted?.prototype??'');
   const [reason, setReason]=useState(submitted?.reason??'');
   const [error, setError]=useState('');
@@ -41,12 +42,15 @@ export default function GiffyDataLab({submitted,onSubmit}:{submitted:LabSubmissi
         <label htmlFor="gdl-reason">Why did you choose this lander?</label>
         <p id="gdl-reason-help">Use a number from the test data and say what mattered to you: carrying less mass, landing successfully, or balancing both. There’s no single right choice if you can explain it with evidence.</p>
         <textarea id="gdl-reason" aria-describedby="gdl-reason-help" rows={3} maxLength={650} value={reason} onChange={e=>{setReason(e.target.value);setError('');}} placeholder="I chose Prototype… because…"/>
-        {error&&<p role="alert" className="gm-feedback">{error}</p>}
-        <div className="gdl-submit">
-          <button className="gm-btn solid" type="submit">Submit Mission Data Lab <Check size={17}/></button>
-          {saved&&<><span className="gdl-saved" role="status">Choice and reason submitted.</span><Link to="/lms/book/b1/detective" className="gm-btn soft">Next: AI Detective <ArrowRight size={16}/></Link></>}
+        <GiffySubmitFrame art={giffyArt}>
+          {error&&<p role="alert" className="gm-feedback">{error}</p>}
+          <div className="gm-submit-buttons">
+            <button className="gm-btn solid" type="submit">Submit Mission Data Lab <Check size={17}/></button>
+            {saved&&<Link to="/lms/book/b1/detective" className="gm-btn soft">Next: AI Detective <ArrowRight size={16}/></Link>}
+          </div>
+          {saved&&<span className="gdl-saved" role="status">Choice and reason submitted.</span>}
           {submitted&&!saved&&<span className="gdl-saved" role="status">Submit again to save your changes.</span>}
-        </div>
+        </GiffySubmitFrame>
       </div>
     </form>
     <div className="gdl-extras">

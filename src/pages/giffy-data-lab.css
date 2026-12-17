@@ -24,7 +24,7 @@
 .gdl-editor{margin-top:15px;border:1px solid #e0d2ed;padding:clamp(12px,3vw,19px);border-radius:14px;background:#fff}
 .gdl-editor textarea{display:block;width:100%;background:#fcfaff;border:1px solid #b6a3cc;border-radius:9px;padding:9px;resize:vertical;color:#30233e}
 .gdl-editor textarea:focus-visible{outline:2px solid #7144ac;outline-offset:2px}
-.gdl-submit{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:11px}
+
 .gdl-saved{font-size:.9rem;color:#266347;font-weight:800}
 .gdl-extras{display:grid;gap:8px;margin-top:12px}
 .gdl-note{padding:10px 12px;border:1px solid #e2d7f0;border-radius:12px;background:#fbf8ff;color:#4a366a}

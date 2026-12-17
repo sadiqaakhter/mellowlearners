@@ -3,7 +3,6 @@
 .gdt-hero span{display:flex;align-items:center;gap:7px;color:#ffe5a8;font-weight:850;letter-spacing:.07em;font-size:.75rem}
 .gdt-hero h3{font-weight:900;font-size:clamp(1.5rem,4.8vw,2.35rem);line-height:1.05;margin:.27em 0}
 .gdt-hero p{font-size:.94rem;line-height:1.5;margin:0;max-width:33em}
-.gdt-hero img{width:clamp(58px,17vw,120px);height:auto;flex:none;object-fit:contain;filter:drop-shadow(0 7px 8px #23153b70)}
 .gdt-panel{border:1px solid #e2d6ee;border-radius:16px;background:white;padding:clamp(11px,3vw,20px);min-width:0}
 .gdt-panel h4{display:flex;align-items:center;gap:7px;font-size:1.12rem;font-weight:900;margin:0;color:#3c265c}
 .gdt-panel p{margin:5px 0;line-height:1.52}
@@ -27,7 +26,5 @@
 .gdt-review h4:not(:first-child){margin-top:7px}
 .gdt-sources{margin:0;padding:0;display:grid;gap:5px;list-style:none;font-size:.89rem}
 .gdt-sources li{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px}
-.gdt-review>.gm-btn{justify-self:start;margin-top:5px}
 .gdt-error{color:#9b303f;font-weight:800}
 .gdt-saved{display:flex;align-items:center;gap:6px;color:#236348;font-weight:800}
-.gdt-hero .gdt-step-art{aspect-ratio:1;object-fit:contain}

@@ -75,7 +75,7 @@
 @media(max-width:360px){.gm-debrief-readings{grid-template-columns:1fr 1fr}.gm-debrief-readings>div:last-child{grid-column:1/-1}}
 @media print{
  body:has(.gm-debrief),.gm:has(.gm-debrief){background:#fff!important}
- .gm:has(.gm-debrief) :is(.gm-top,.gm-skip,.gm-hero,.gm-path,.gm-title-row,.gm-debrief-intro,.gm-debrief-controls,.gm-debrief textarea,.gm-debrief-entry h4+p,.gm-debrief-link,.gm-report-badge,.gm-action,.gm-help,.gm-footer){display:none!important}
+ .gm:has(.gm-debrief) :is(.gm-top,.gm-skip,.gm-hero,.gm-path,.gm-title-row,.gm-debrief-intro,.gm-debrief-controls,.gm-submit-frame,.gm-debrief textarea,.gm-debrief-entry h4+p,.gm-debrief-link,.gm-report-badge,.gm-action,.gm-help,.gm-footer){display:none!important}
  .gm:has(.gm-debrief) :is(.gm-main,.gm-panel){width:auto;margin:0;padding:0;box-shadow:none;border:0}
  .gm-debrief{box-shadow:none;border:1px solid #a8b6c2;width:100%;max-width:none}
  .gm-debrief-head{background:#fff!important;color:#14253e}
@@ -166,15 +166,23 @@
 .gx-puzzle-lock{margin:16px 0 8px;padding:12px;display:grid;gap:2px;border:1px dashed #ae93c0;border-radius:12px;background:#f4ebfa;color:#4e3668;font-size:.85rem}
 .gm-path{grid-template-columns:repeat(6,minmax(0,1fr))}
 .gm #gm-step-title{scroll-margin-top:20px}
-.gm-step-submit>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
 .gm-progress-report ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;list-style:none;padding:0;margin:7px 0;color:#354e65;font-size:.88rem}
 .gm-progress-report p{margin-top:6px;overflow-wrap:anywhere}
 @media(max-width:740px){.gm-path{grid-template-columns:repeat(3,minmax(0,1fr))}.gm-path a{min-height:52px}}
 @media(max-width:410px){.gm-progress-report ul{grid-template-columns:1fr}}
 
-/* A different Giffy pose accompanies each activity without covering instructions or controls. */
-.gm-title-with-art{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(8px,2.2vw,22px);align-items:center}
-.gm-title-with-art .gm-step-art{display:block;width:clamp(70px,11vw,128px);height:auto;aspect-ratio:1;object-fit:contain;object-position:center;pointer-events:none;filter:drop-shadow(0 5px 6px #542c7730)}
+/* Mission hand-in: each pose has its own space beside the activity action. */
+.gm-submit-frame{--gm-submit-pose:clamp(102px,19vw,172px);display:grid;width:min(100%,640px);grid-template-columns:minmax(0,1fr) var(--gm-submit-pose);align-items:center;gap:clamp(10px,3vw,30px);margin-top:18px;padding:10px clamp(12px,3vw,26px);border:1px solid #e7d9f4;border-radius:18px;background:radial-gradient(ellipse at 96% 100%,#ebdcfc 0,transparent 52%),#faf6ff}
+.gm-submit-copy{min-width:0;display:grid;gap:8px;justify-items:start}
+.gm-submit-copy > p{margin:0;font-size:.89rem;line-height:1.5;overflow-wrap:anywhere}
+.gm-submit-copy > p[role=status]:not(.gdt-saved){color:var(--sub)}
+.gm-submit-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.gm-submit-frame .gm-btn{text-align:center}
+.gm-submit-frame .gm-btn svg{flex:none}
+.gm-submit-art{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 6px #542c7730)}
+.gm-debrief-controls .gm-submit-frame{margin-top:0}
 @media(max-width:450px){
-  .gm-title-with-art .gm-step-art{width:clamp(60px,17vw,77px)}
+  .gm-submit-frame{--gm-submit-pose:clamp(88px,29vw,105px);gap:8px;padding:8px 10px;border-radius:14px}
+  .gm-submit-frame .gm-btn{padding-inline:8px}
 }

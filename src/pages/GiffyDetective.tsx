@@ -1,3 +1,4 @@
+import GiffySubmitFrame from './GiffySubmitFrame';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Bot, Check, ExternalLink, Search, Send } from 'lucide-react';
 import './giffy-detective.css';
@@ -50,7 +51,6 @@ export default function GiffyDetective({giffyArt,submitted,onSubmit}:{giffyArt:s
   return <div className="gdt">
     <header className="gdt-hero">
       <div><span><Search size={16} aria-hidden="true"/> GIFFY’S RESEARCH DESK</span><h3>Ask. Check. Explain.</h3><p>Giffy has a Moon question. Ask Melluna, look for evidence, then decide whether you trust the answer.</p></div>
-      <img className="gdt-step-art" src={giffyArt} alt="" width="128" height="128" decoding="async"/>
     </header>
     <section className="gdt-panel" aria-labelledby="gdt-chat-title">
       <h4 id="gdt-chat-title"><Bot size={21} aria-hidden="true"/> 1. Chat with Melluna</h4>
@@ -76,9 +76,11 @@ export default function GiffyDetective({giffyArt,submitted,onSubmit}:{giffyArt:s
       <h4>3. Write your detective review</h4>
       <label htmlFor="gdt-verdict">What did you decide?</label><select id="gdt-verdict" value={verdict} onChange={e=>{setVerdict(e.target.value);setError('');}}><option value="">Choose a verdict</option>{verdicts.map(v=><option key={v}>{v}</option>)}</select>
       <label htmlFor="gdt-review">How helpful was Melluna’s answer? What did your source show?</label><textarea id="gdt-review" rows={3} value={review} maxLength={600} onChange={e=>{setReview(e.target.value);setError('');}} placeholder="Melluna helped me… My source showed…"/>
-      <button type="submit" className="gm-btn solid">Submit AI Detective <Check size={17} aria-hidden="true"/></button>
-      {error&&<p className="gdt-error" role="alert">{error}</p>}
-      {saved&&<p className="gdt-saved" role="status"><Check size={16} aria-hidden="true"/> AI Detective submitted.</p>}
+      <GiffySubmitFrame art={giffyArt}>
+        {error&&<p className="gdt-error" role="alert">{error}</p>}
+        <button type="submit" className="gm-btn solid">Submit AI Detective <Check size={17} aria-hidden="true"/></button>
+        {saved&&<p className="gdt-saved" role="status"><Check size={16} aria-hidden="true"/> AI Detective submitted.</p>}
+      </GiffySubmitFrame>
     </form>
   </div>;
 }
