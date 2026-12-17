@@ -19,7 +19,7 @@ const verdicts=['Supported by my source','Needs a correction','I couldn’t veri
 const sourceLink=(value:string)=>{
   try { const u=new URL(value.trim()); return u.protocol==='https:' && !!u.hostname && !u.username && !u.password ? u.href : ''; } catch { return ''; }
 };
-export default function GiffyDetective({submitted,onSubmit}:{submitted:DetectiveSubmission|null;onSubmit:(value:DetectiveSubmission)=>void}) {
+export default function GiffyDetective({giffyArt,submitted,onSubmit}:{giffyArt:string;submitted:DetectiveSubmission|null;onSubmit:(value:DetectiveSubmission)=>void}) {
   const [exchanges,setExchanges]=useState<Exchange[]>(()=>submitted?[{question:submitted.question,answer:submitted.answer}]:[]);
   const [question,setQuestion]=useState('');
   const [url,setUrl]=useState(submitted?.sourceUrl??'');
@@ -50,7 +50,7 @@ export default function GiffyDetective({submitted,onSubmit}:{submitted:Detective
   return <div className="gdt">
     <header className="gdt-hero">
       <div><span><Search size={16} aria-hidden="true"/> GIFFY’S RESEARCH DESK</span><h3>Ask. Check. Explain.</h3><p>Giffy has a Moon question. Ask Melluna, look for evidence, then decide whether you trust the answer.</p></div>
-      <img src={`${import.meta.env.BASE_URL}assets/book1/illustrations/giffy-welcome.webp`} alt="Giffy the giraffe" width="112" height="112" loading="lazy"/>
+      <img className="gdt-step-art" src={giffyArt} alt="" width="128" height="128" decoding="async"/>
     </header>
     <section className="gdt-panel" aria-labelledby="gdt-chat-title">
       <h4 id="gdt-chat-title"><Bot size={21} aria-hidden="true"/> 1. Chat with Melluna</h4>

@@ -30,4 +30,4 @@
 .gdt-review>.gm-btn{justify-self:start;margin-top:5px}
 .gdt-error{color:#9b303f;font-weight:800}
 .gdt-saved{display:flex;align-items:center;gap:6px;color:#236348;font-weight:800}
-
+.gdt-hero .gdt-step-art{aspect-ratio:1;object-fit:contain}

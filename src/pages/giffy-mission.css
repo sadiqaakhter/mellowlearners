@@ -171,3 +171,10 @@
 .gm-progress-report p{margin-top:6px;overflow-wrap:anywhere}
 @media(max-width:740px){.gm-path{grid-template-columns:repeat(3,minmax(0,1fr))}.gm-path a{min-height:52px}}
 @media(max-width:410px){.gm-progress-report ul{grid-template-columns:1fr}}
+
+/* A different Giffy pose accompanies each activity without covering instructions or controls. */
+.gm-title-with-art{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(8px,2.2vw,22px);align-items:center}
+.gm-title-with-art .gm-step-art{display:block;width:clamp(70px,11vw,128px);height:auto;aspect-ratio:1;object-fit:contain;object-position:center;pointer-events:none;filter:drop-shadow(0 5px 6px #542c7730)}
+@media(max-width:450px){
+  .gm-title-with-art .gm-step-art{width:clamp(60px,17vw,77px)}
+}

@@ -11,12 +11,12 @@ const BASE = '/lms/book/b1';
 const art = (name: string) => `${import.meta.env.BASE_URL}assets/book1/illustrations/${name}.webp`;
 const image = (n: number) => `${import.meta.env.BASE_URL}assets/book1/story/spread-${n + 1}.webp`;
 const steps = [
-  { id: 'story', name: 'Read', icon: BookOpen, label: 'Read the story' },
-  { id: 'explore', name: 'Explore', icon: Compass, label: 'Explore Real Landers' },
-  { id: 'challenge', name: 'Fly', icon: Rocket, label: 'Pilot Moonwalker' },
-  { id: 'tasks', name: 'Mission Data Lab', icon: FlaskConical, label: 'Mission Data Lab: Choose the Best Lander' },
-  { id: 'detective', name: 'AI Detective', icon: Microscope, label: 'AI Detective: Think With AI' },
-  { id: 'reflection', name: 'Debrief', icon: Trophy, label: 'Mission debrief' },
+  { id: 'story', art: 'read', name: 'Read', icon: BookOpen, label: 'Read the story' },
+  { id: 'explore', art: 'explore', name: 'Explore', icon: Compass, label: 'Explore Real Landers' },
+  { id: 'challenge', art: 'fly', name: 'Fly', icon: Rocket, label: 'Pilot Moonwalker' },
+  { id: 'tasks', art: 'lab', name: 'Mission Data Lab', icon: FlaskConical, label: 'Mission Data Lab: Choose the Best Lander' },
+  { id: 'detective', art: 'detective', name: 'AI Detective', icon: Microscope, label: 'AI Detective: Think With AI' },
+  { id: 'reflection', art: 'debrief', name: 'Debrief', icon: Trophy, label: 'Mission debrief' },
 ] as const;
 const stages = ['story','explore','challenge','tasks','detective','reflection'] as const;
 type Stage = typeof stages[number];
@@ -82,6 +82,7 @@ export default function GiffyMission() {
   const {stage: raw} = useParams();
   const stage = (stages.includes(raw as Stage) ? raw : raw === 'tutorial' ? 'tasks' : raw === 'wonder' ? 'challenge' : 'story') as Stage;
   const idx = stages.indexOf(stage);
+  const stepArt = `${import.meta.env.BASE_URL}images/giffy-steps/${steps[idx].art}.webp`;
   const [save,set] = useState(load);
   const [flip,setFlip] = useState(false);
   const [turn,setTurn] = useState('next');
@@ -122,7 +123,10 @@ export default function GiffyMission() {
       </section>
       <nav className="gm-path" aria-label="Moon mission steps">{steps.map((item,i)=><Link key={item.id} to={go(item.id)} aria-current={stage===item.id?'step':undefined} aria-label={`Step ${i+1}: ${item.name}${done[i]?', complete':''}`}><span className="gm-path-icon">{done[i]?<Check size={20}/>:<item.icon size={20}/>}</span><span><small>STEP 0{i+1}</small>{item.name}</span></Link>)}</nav>
       <section id="mission-activity" className="gm-panel" aria-labelledby="gm-step-title">
-        <div className="gm-title-row"><span className="gm-kicker">MISSION STEP 0{idx+1} / 0{steps.length}</span><h2 id="gm-step-title" ref={activityHeading} tabIndex={-1}>{steps[idx].label}</h2></div>
+        <div className={`gm-title-row${stage === 'detective' ? '' : ' gm-title-with-art'}`}>
+          <div><span className="gm-kicker">MISSION STEP 0{idx+1} / 0{steps.length}</span><h2 id="gm-step-title" ref={activityHeading} tabIndex={-1}>{steps[idx].label}</h2></div>
+          {stage !== 'detective' && <img className="gm-step-art" src={stepArt} alt="" width="128" height="128" decoding="async" />}
+        </div>
         {stage==='story'&&<><p className="gm-lead">Explore all five original story spreads. Open the larger view if you’re reading on a phone.</p>
           <div className="gm-reader" tabIndex={0} aria-label="Illustrated story reader" onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}}}>
             <div className={`gm-page ${flip?'gm-fold gm-'+turn:''}`} key={save.page}><img src={image(save.page)} alt={`Original illustrated Giffy story spread ${save.page+1} of 5`} width="2048" height="1280" fetchPriority="high"/></div>
@@ -141,7 +145,7 @@ export default function GiffyMission() {
           <StepSubmission label="Flight" ready={!!latest} submitted={!!reported} resubmit={!!latest&&!!reported&&(latest.speed!==reported.speed||latest.success!==reported.success)} hint="Finish one flight attempt to submit. It doesn’t have to be a perfect landing." next="Mission Data Lab" to={go('tasks')} onSubmit={()=>{if(latest)set(s=>({...s,flightSubmitted:latest}));}}/></>}
         {stage==='tasks'&&<GiffyDataLab submitted={save.lab} onSubmit={lab=>set(s=>({...s,lab}))}/>}
         {stage==='detective'&&<>
-          <GiffyDetective submitted={save.detective} onSubmit={detective=>set(s=>({...s,detective}))}/>
+          <GiffyDetective giffyArt={stepArt} submitted={save.detective} onSubmit={detective=>set(s=>({...s,detective}))}/>
           {save.detective&&<div className="gm-action"><p>Your AI Detective review has been submitted.</p><Link className="gm-btn soft" to={go('reflection')}>Next: Debrief <ArrowRight size={17}/></Link></div>}
         </>}
         {stage==='reflection'&&<>
